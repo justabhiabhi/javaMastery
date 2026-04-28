@@ -1,0 +1,1806 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-mono, 'Courier New', monospace); }
+  
+  #app { display: flex; height: 100vh; min-height: 600px; overflow: hidden; background: var(--color-background-primary); }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 260px; min-width: 260px;
+    background: var(--color-background-secondary);
+    border-right: 0.5px solid var(--color-border-tertiary);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  #sidebar-header {
+    padding: 16px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  #sidebar-header h1 {
+    font-size: 15px; font-weight: 500;
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    display: flex; align-items: center; gap: 8px;
+  }
+  #sidebar-header p { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; font-family: var(--font-sans); }
+  #progress-bar-wrap { margin-top: 10px; }
+  #progress-bar-bg { height: 4px; background: var(--color-border-tertiary); border-radius: 2px; }
+  #progress-bar-fill { height: 4px; background: #1D9E75; border-radius: 2px; transition: width 0.4s ease; }
+  #progress-label { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; font-family: var(--font-sans); }
+
+  #module-list { overflow-y: auto; flex: 1; padding: 8px 0; }
+  .module-btn {
+    width: 100%; text-align: left; border: none; background: none;
+    padding: 8px 16px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px;
+    transition: background 0.15s;
+  }
+  .module-btn:hover { background: var(--color-background-primary); }
+  .module-btn.active { background: var(--color-background-primary); border-right: 2px solid #1D9E75; }
+  .module-num {
+    font-size: 10px; font-weight: 500; color: #fff;
+    background: #888780; border-radius: 4px;
+    padding: 2px 6px; min-width: 28px; text-align: center;
+    font-family: var(--font-sans);
+  }
+  .module-btn.active .module-num { background: #1D9E75; }
+  .module-btn.completed .module-num { background: #1D9E75; }
+  .module-title-text { font-size: 13px; color: var(--color-text-primary); font-family: var(--font-sans); line-height: 1.3; flex: 1; }
+  .module-check { font-size: 12px; color: #1D9E75; }
+
+  /* MAIN CONTENT */
+  #main { flex: 1; overflow-y: auto; padding: 0; display: flex; flex-direction: column; }
+  
+  #topic-header {
+    padding: 20px 28px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    position: sticky; top: 0;
+    background: var(--color-background-primary);
+    z-index: 10;
+  }
+  #module-tag {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.5px;
+    color: #0F6E56; background: #E1F5EE;
+    padding: 3px 10px; border-radius: 4px;
+    display: inline-block; margin-bottom: 10px;
+    font-family: var(--font-sans);
+  }
+  #topic-header h2 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); font-family: var(--font-sans); }
+  
+  #topic-tabs {
+    display: flex; gap: 0; margin-top: 14px;
+  }
+  .tab-btn {
+    padding: 8px 16px; border: none; background: none; cursor: pointer;
+    font-size: 13px; color: var(--color-text-secondary);
+    border-bottom: 2px solid transparent;
+    font-family: var(--font-sans); transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--color-text-primary); }
+  .tab-btn.active { color: #1D9E75; border-bottom-color: #1D9E75; font-weight: 500; }
+
+  #content-area { padding: 24px 28px; flex: 1; }
+  
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Content blocks */
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-size: 14px; font-weight: 500; color: var(--color-text-secondary);
+    text-transform: uppercase; letter-spacing: 0.8px;
+    margin-bottom: 12px; font-family: var(--font-sans);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 0.5px; background: var(--color-border-tertiary); }
+
+  .analogy-box {
+    background: #E1F5EE; border-left: 3px solid #1D9E75;
+    border-radius: 0 8px 8px 0; padding: 14px 16px; margin-bottom: 16px;
+  }
+  .analogy-box p { font-size: 14px; color: #085041; line-height: 1.6; font-family: var(--font-sans); }
+  .analogy-box strong { color: #0F6E56; }
+
+  .explanation-card {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 8px; padding: 16px; margin-bottom: 12px;
+  }
+  .explanation-card h4 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; font-family: var(--font-sans); }
+  .explanation-card p, .explanation-card li { font-size: 14px; color: var(--color-text-secondary); line-height: 1.7; font-family: var(--font-sans); }
+  .explanation-card ul { padding-left: 18px; }
+
+  .edge-case {
+    background: #FAEEDA; border-left: 3px solid #EF9F27;
+    border-radius: 0 8px 8px 0; padding: 12px 16px; margin-top: 12px;
+  }
+  .edge-case p { font-size: 13px; color: #633806; line-height: 1.6; font-family: var(--font-sans); }
+
+  .interview-tip {
+    background: #E6F1FB; border-left: 3px solid #378ADD;
+    border-radius: 0 8px 8px 0; padding: 12px 16px; margin-top: 12px;
+  }
+  .interview-tip p { font-size: 13px; color: #042C53; line-height: 1.6; font-family: var(--font-sans); }
+  .interview-tip strong { color: #185FA5; }
+
+  /* Code blocks */
+  .code-block {
+    background: #2C2C2A; border-radius: 8px;
+    margin: 12px 0; overflow: hidden;
+  }
+  .code-header {
+    background: #444441; padding: 8px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .code-label { font-size: 12px; color: #B4B2A9; font-family: var(--font-sans); }
+  .copy-btn {
+    font-size: 11px; color: #888780; background: none; border: 0.5px solid #888780;
+    border-radius: 4px; padding: 2px 8px; cursor: pointer; font-family: var(--font-sans);
+  }
+  .copy-btn:hover { color: #D3D1C7; border-color: #D3D1C7; }
+  pre { padding: 16px; overflow-x: auto; }
+  pre code {
+    font-family: var(--font-mono, 'Courier New', monospace);
+    font-size: 13px; line-height: 1.6;
+    color: #D3D1C7;
+  }
+  .kw { color: #AFA9EC; }
+  .cls { color: #5DCAA5; }
+  .str { color: #97C459; }
+  .cmt { color: #888780; font-style: italic; }
+  .num { color: #FAC775; }
+  .fn { color: #85B7EB; }
+  .ann { color: #F0997B; }
+
+  /* Bullet revision */
+  .bullet-list { list-style: none; padding: 0; }
+  .bullet-list li {
+    font-size: 14px; color: var(--color-text-secondary);
+    padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+    display: flex; align-items: flex-start; gap: 10px;
+    font-family: var(--font-sans); line-height: 1.5;
+  }
+  .bullet-list li:last-child { border-bottom: none; }
+  .bullet-dot { color: #1D9E75; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* Memory diagram */
+  .memory-diagram { display: flex; gap: 16px; margin: 12px 0; flex-wrap: wrap; }
+  .memory-col { flex: 1; min-width: 120px; }
+  .memory-col h5 { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-align: center; margin-bottom: 8px; font-family: var(--font-sans); }
+  .memory-frame {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 6px; padding: 10px; margin-bottom: 6px; text-align: center;
+  }
+  .memory-frame p { font-size: 12px; color: var(--color-text-primary); font-family: var(--font-mono); }
+  .memory-frame small { font-size: 10px; color: var(--color-text-secondary); font-family: var(--font-sans); }
+  .stack-frame { border-color: #AFA9EC; }
+  .heap-frame { border-color: #5DCAA5; }
+
+  /* Bottom nav */
+  #bottom-nav {
+    padding: 16px 28px;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--color-background-primary);
+  }
+  .nav-btn {
+    padding: 8px 18px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-family: var(--font-sans);
+    border: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: var(--color-background-secondary); }
+  .nav-btn.primary { background: #1D9E75; color: #fff; border-color: #1D9E75; }
+  .nav-btn.primary:hover { background: #0F6E56; }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  #complete-btn {
+    padding: 8px 18px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; font-family: var(--font-sans);
+    background: none; border: 0.5px solid #1D9E75; color: #1D9E75;
+    transition: all 0.15s;
+  }
+  #complete-btn:hover { background: #E1F5EE; }
+  #complete-btn.done { background: #1D9E75; color: #fff; }
+
+  .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-top: 12px; }
+  .topic-chip {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 6px; padding: 8px 12px;
+    font-size: 12px; color: var(--color-text-secondary);
+    font-family: var(--font-sans);
+  }
+  .topic-chip strong { color: var(--color-text-primary); font-size: 13px; display: block; margin-bottom: 2px; }
+</style>
+
+<div id="app">
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <h1>☕ Java Mastery</h1>
+      <p>14 modules · 60+ topics</p>
+      <div id="progress-bar-wrap">
+        <div id="progress-bar-bg"><div id="progress-bar-fill" style="width:0%"></div></div>
+        <div id="progress-label">0 / 14 modules completed</div>
+      </div>
+    </div>
+    <div id="module-list"></div>
+  </div>
+  <div id="main">
+    <div id="topic-header">
+      <div id="module-tag">MODULE 1</div>
+      <h2 id="topic-title">Java Fundamentals</h2>
+      <div id="topic-tabs">
+        <button class="tab-btn active" onclick="showTab('explain')">Explanation</button>
+        <button class="tab-btn" onclick="showTab('code')">Code Examples</button>
+        <button class="tab-btn" onclick="showTab('revision')">Quick Revision</button>
+        <button class="tab-btn" onclick="showTab('interview')">Interview Prep</button>
+      </div>
+    </div>
+    <div id="content-area"></div>
+    <div id="bottom-nav">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)">← Previous</button>
+      <button id="complete-btn" onclick="toggleComplete()">Mark as complete</button>
+      <button class="nav-btn primary" id="next-btn" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const modules = [
+  {
+    num: 1, title: "Java Fundamentals",
+    topics: ["Introduction to Java", "JDK, JRE, JVM", "JDK Setup & IntelliJ", "First Java Program", "Variables & Data Types", "Type Conversion", "Operators"],
+    explain: `
+      <div class="section">
+        <div class="section-title">What is Java?</div>
+        <div class="analogy-box">
+          <p><strong>Real-world analogy:</strong> Think of Java like a universal power adapter. You plug your device into any socket worldwide (Windows, Mac, Linux) and it just works — because the adapter (JVM) handles the differences. Java's motto: <strong>"Write Once, Run Anywhere."</strong></p>
+        </div>
+        <div class="explanation-card">
+          <h4>Java's Core Identity</h4>
+          <ul>
+            <li>Created by <strong>James Gosling</strong> at Sun Microsystems in 1995</li>
+            <li>Object-Oriented, statically typed, compiled + interpreted language</li>
+            <li>Used for: web backends (Spring Boot), Android apps, enterprise software, big data (Hadoop)</li>
+            <li>Strongly typed = fewer bugs caught at compile time, not runtime</li>
+          </ul>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">JVM · JRE · JDK — The Holy Trinity</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> Think of a <strong>restaurant</strong>. JDK = the full kitchen (chef tools + recipes + the restaurant). JRE = just the restaurant + dining room (enough to eat, not cook). JVM = the waiter who translates your order into kitchen language (bytecode → machine code).</p>
+        </div>
+        <div class="explanation-card">
+          <h4>JDK (Java Development Kit)</h4>
+          <p>The complete package for <em>developers</em>. Includes the compiler (javac), JRE, debugger, javadoc, and tools. When you write Java code, you need JDK installed.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>JRE (Java Runtime Environment)</h4>
+          <p>What end-users need to <em>run</em> Java programs. Contains JVM + class libraries. Does NOT include the compiler.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>JVM (Java Virtual Machine) — The Magic</h4>
+          <p>The JVM is an abstract computing machine. Your .java file is compiled to <strong>bytecode</strong> (.class file). The JVM reads this bytecode and converts it to machine code specific to the host OS. This is why Java is platform-independent. The JVM does: class loading → bytecode verification → JIT compilation → garbage collection.</p>
+        </div>
+        <div class="edge-case">
+          <p>⚠️ <strong>Edge case:</strong> JVM itself is platform-DEPENDENT (different JVM for Windows/Mac/Linux), but Java programs are platform-INDEPENDENT because they target bytecode, not a specific OS.</p>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Variables & Data Types</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> Variables are like labeled boxes. The <strong>type</strong> defines what size box you get. An <code>int</code> box holds whole numbers; a <code>double</code> box holds decimals; a <code>String</code> box holds text.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>8 Primitive Types (Memorize These)</h4>
+          <div class="topic-grid">
+            <div class="topic-chip"><strong>byte</strong> 8-bit, -128 to 127</div>
+            <div class="topic-chip"><strong>short</strong> 16-bit, -32K to 32K</div>
+            <div class="topic-chip"><strong>int</strong> 32-bit, ~±2.1 billion</div>
+            <div class="topic-chip"><strong>long</strong> 64-bit, huge numbers</div>
+            <div class="topic-chip"><strong>float</strong> 32-bit decimal</div>
+            <div class="topic-chip"><strong>double</strong> 64-bit decimal</div>
+            <div class="topic-chip"><strong>char</strong> single Unicode char</div>
+            <div class="topic-chip"><strong>boolean</strong> true or false</div>
+          </div>
+        </div>
+        <div class="explanation-card">
+          <h4>Type Conversion (Widening vs Narrowing)</h4>
+          <p><strong>Widening (Implicit):</strong> byte → short → int → long → float → double — Java does this automatically, no data loss.<br><br><strong>Narrowing (Explicit Cast Required):</strong> double → int — you must explicitly cast: <code>(int) 3.9</code> gives <code>3</code> (truncated, not rounded). Data loss is possible — that's why Java forces you to acknowledge it.</p>
+        </div>
+        <div class="edge-case">
+          <p>⚠️ <strong>Tricky:</strong> <code>int x = 5 / 2;</code> gives <code>2</code>, not <code>2.5</code>! Integer division truncates. Use <code>5.0 / 2</code> or cast to get <code>2.5</code>.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Execution Flow</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">HelloWorld.java — First Program</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// 1. You write this source code (.java)</span>
+<span class="kw">public class</span> <span class="cls">HelloWorld</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        <span class="cmt">// main() is the entry point — JVM calls this first</span>
+        System.out.<span class="fn">println</span>(<span class="str">"Hello, World!"</span>);
+    }
+}
+<span class="cmt">// 2. javac HelloWorld.java → HelloWorld.class (bytecode)
+// 3. java HelloWorld → JVM reads .class → runs on your OS</span></code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Variables & Data Types in Action</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">DataTypes</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        <span class="cmt">// Integer types</span>
+        <span class="kw">byte</span> age = <span class="num">25</span>;          <span class="cmt">// small numbers</span>
+        <span class="kw">int</span> salary = <span class="num">75000</span>;    <span class="cmt">// default integer type</span>
+        <span class="kw">long</span> bigNum = <span class="num">9_000_000_000L</span>;  <span class="cmt">// L suffix required!</span>
+
+        <span class="cmt">// Decimal types</span>
+        <span class="kw">double</span> price = <span class="num">99.99</span>;  <span class="cmt">// preferred for decimals</span>
+        <span class="kw">float</span> pi = <span class="num">3.14f</span>;       <span class="cmt">// f suffix required!</span>
+
+        <span class="cmt">// Other types</span>
+        <span class="kw">char</span> grade = <span class="str">'A'</span>;       <span class="cmt">// single quotes!</span>
+        <span class="kw">boolean</span> isActive = <span class="kw">true</span>;
+        String name = <span class="str">"Alice"</span>;  <span class="cmt">// String is an Object, not primitive</span>
+
+        System.out.<span class="fn">println</span>(name + <span class="str">" earns "</span> + salary);
+    }
+}</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Type Conversion Examples</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">TypeConversion</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        <span class="cmt">// Widening (automatic, safe)</span>
+        <span class="kw">int</span> x = <span class="num">100</span>;
+        <span class="kw">double</span> d = x;   <span class="cmt">// int → double, works fine</span>
+        System.out.<span class="fn">println</span>(d); <span class="cmt">// 100.0</span>
+
+        <span class="cmt">// Narrowing (manual cast required)</span>
+        <span class="kw">double</span> pi = <span class="num">3.99</span>;
+        <span class="kw">int</span> approx = (<span class="kw">int</span>) pi;  <span class="cmt">// truncates to 3, NOT rounds!</span>
+        System.out.<span class="fn">println</span>(approx); <span class="cmt">// 3</span>
+
+        <span class="cmt">// String to int (common in Spring REST APIs)</span>
+        String numStr = <span class="str">"42"</span>;
+        <span class="kw">int</span> num = Integer.<span class="fn">parseInt</span>(numStr);
+        System.out.<span class="fn">println</span>(num + <span class="num">8</span>); <span class="cmt">// 50</span>
+
+        <span class="cmt">// int to String</span>
+        String result = String.<span class="fn">valueOf</span>(<span class="num">100</span>); <span class="cmt">// "100"</span>
+    }
+}</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Operators Deep Dive</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">Operators</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        <span class="cmt">// Arithmetic</span>
+        <span class="kw">int</span> a = <span class="num">10</span>, b = <span class="num">3</span>;
+        System.out.<span class="fn">println</span>(a % b);  <span class="cmt">// 1 — modulus (remainder)</span>
+
+        <span class="cmt">// Relational → returns boolean</span>
+        System.out.<span class="fn">println</span>(a > b);   <span class="cmt">// true</span>
+        System.out.<span class="fn">println</span>(a == b);  <span class="cmt">// false</span>
+
+        <span class="cmt">// Logical</span>
+        <span class="kw">boolean</span> isAdult = age >= <span class="num">18</span> && hasPan == <span class="kw">true</span>;
+
+        <span class="cmt">// Bitwise (shift — interview favorite!)</span>
+        System.out.<span class="fn">println</span>(<span class="num">4</span> << <span class="num">1</span>);   <span class="cmt">// 8 (4 * 2^1)</span>
+        System.out.<span class="fn">println</span>(<span class="num">8</span> >> <span class="num">1</span>);   <span class="cmt">// 4 (8 / 2^1)</span>
+
+        <span class="cmt">// Pre vs Post increment (classic interview trap!)</span>
+        <span class="kw">int</span> i = <span class="num">5</span>;
+        System.out.<span class="fn">println</span>(i++); <span class="cmt">// prints 5, then i becomes 6</span>
+        System.out.<span class="fn">println</span>(++i); <span class="cmt">// i becomes 7, then prints 7</span>
+    }
+}</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 1</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Java is compiled to <strong>bytecode</strong> (.class), not machine code directly — this is the secret of platform independence.</li>
+          <li><span class="bullet-dot">▸</span> JDK ⊃ JRE ⊃ JVM — JDK is the superset. Use JDK for development, JRE for deployment.</li>
+          <li><span class="bullet-dot">▸</span> 8 primitives: byte, short, int, long, float, double, char, boolean. Everything else is an Object.</li>
+          <li><span class="bullet-dot">▸</span> Default integer type = <code>int</code>. Default decimal type = <code>double</code>.</li>
+          <li><span class="bullet-dot">▸</span> <code>long</code> needs L suffix: <code>100L</code>. <code>float</code> needs f suffix: <code>3.14f</code>.</li>
+          <li><span class="bullet-dot">▸</span> Widening = automatic (no cast needed). Narrowing = explicit cast required, may lose data.</li>
+          <li><span class="bullet-dot">▸</span> Integer division truncates: <code>5/2 = 2</code>. Use <code>5.0/2</code> for <code>2.5</code>.</li>
+          <li><span class="bullet-dot">▸</span> <code>i++</code> = post-increment (use then increment). <code>++i</code> = pre-increment (increment then use).</li>
+          <li><span class="bullet-dot">▸</span> JVM does JIT (Just-In-Time) compilation — hot paths get compiled to native code for speed.</li>
+          <li><span class="bullet-dot">▸</span> <code>String</code> is NOT a primitive — it's a class. That's why it has methods like <code>.length()</code>.</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 1</div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between JDK, JRE, and JVM?</strong><br>Answer: JVM executes bytecode on the host machine. JRE = JVM + Java class libraries (needed to run Java programs). JDK = JRE + compiler + dev tools (needed to write and compile Java programs).</p></div>
+        <div class="interview-tip"><p><strong>Q: Is Java platform-independent?</strong><br>Answer: Java programs are platform-independent (bytecode runs on any JVM). But the JVM itself is platform-dependent — there's a different JVM for Windows, Mac, Linux.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the output of: int x = (int) 9.9 + (int) 1.9?</strong><br>Answer: 9 + 1 = <strong>10</strong>. Each cast truncates separately before addition.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the size of int in Java?</strong><br>Answer: Always 32 bits (4 bytes) regardless of platform — unlike C/C++ where it depends on the OS. This is guaranteed by the JVM spec.</p></div>
+        <div class="interview-tip"><p><strong>Q: What happens when you add an int and a double in Java?</strong><br>Answer: Java automatically widens the int to double. Result is double. Example: <code>int + double = double</code>.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 2, title: "Control Flow",
+    topics: ["If / If-Else", "Else-If Chain", "Ternary Operator", "Switch Statement"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Control Flow — Making Decisions</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> Control flow is like a <strong>GPS navigator</strong>. Based on traffic conditions (conditions), it chooses a different route (code block). If road is clear → highway. Else → local roads.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>If / If-Else / Else-If</h4>
+          <p>Executes a block of code only when a condition is true. The <code>else-if</code> chain is evaluated top-to-bottom — <strong>only the first matching condition runs</strong>. Once a condition matches, the rest are skipped.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Ternary Operator</h4>
+          <p>A compact if-else for simple assignments: <code>condition ? valueIfTrue : valueIfFalse</code>. Great for inline decisions. But don't nest ternaries — unreadable and hard to debug.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Switch Statement — When to Use</h4>
+          <p>Use switch when you have <strong>many discrete values</strong> to check against a single variable. More readable than a long else-if chain. Works with: int, char, String, enum. Java 14+ adds <strong>switch expressions</strong> (arrow syntax).</p>
+        </div>
+        <div class="edge-case">
+          <p>⚠️ <strong>Switch fall-through:</strong> Without <code>break</code>, execution falls through to the next case! This is a classic bug. Always add <code>break</code> unless fall-through is intentional.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Control Flow Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">If-Else — Grade Calculator</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">GradeCalculator</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        <span class="kw">int</span> score = <span class="num">85</span>;
+        <span class="kw">char</span> grade;
+
+        <span class="kw">if</span> (score >= <span class="num">90</span>) {
+            grade = <span class="str">'A'</span>;
+        } <span class="kw">else if</span> (score >= <span class="num">80</span>) {
+            grade = <span class="str">'B'</span>;  <span class="cmt">// This runs for score=85</span>
+        } <span class="kw">else if</span> (score >= <span class="num">70</span>) {
+            grade = <span class="str">'C'</span>;
+        } <span class="kw">else</span> {
+            grade = <span class="str">'F'</span>;
+        }
+        System.out.<span class="fn">println</span>(<span class="str">"Grade: "</span> + grade); <span class="cmt">// Grade: B</span>
+
+        <span class="cmt">// Ternary — same logic, one line</span>
+        String result = score >= <span class="num">60</span> ? <span class="str">"Pass"</span> : <span class="str">"Fail"</span>;
+        System.out.<span class="fn">println</span>(result); <span class="cmt">// Pass</span>
+    }
+}</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Switch — HTTP Status Codes (Real-World)</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">HttpStatusHandler</span> {
+    <span class="kw">public static</span> String <span class="fn">getMessage</span>(<span class="kw">int</span> statusCode) {
+        <span class="cmt">// Java 14+ switch expression (modern style)</span>
+        <span class="kw">return switch</span> (statusCode) {
+            <span class="kw">case</span> <span class="num">200</span> -> <span class="str">"OK — Success"</span>;
+            <span class="kw">case</span> <span class="num">201</span> -> <span class="str">"Created"</span>;
+            <span class="kw">case</span> <span class="num">400</span> -> <span class="str">"Bad Request"</span>;
+            <span class="kw">case</span> <span class="num">401</span> -> <span class="str">"Unauthorized"</span>;
+            <span class="kw">case</span> <span class="num">404</span> -> <span class="str">"Not Found"</span>;
+            <span class="kw">case</span> <span class="num">500</span> -> <span class="str">"Internal Server Error"</span>;
+            <span class="kw">default</span> -> <span class="str">"Unknown Status"</span>;
+        };
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        System.out.<span class="fn">println</span>(<span class="fn">getMessage</span>(<span class="num">404</span>)); <span class="cmt">// Not Found</span>
+        System.out.<span class="fn">println</span>(<span class="fn">getMessage</span>(<span class="num">200</span>)); <span class="cmt">// OK — Success</span>
+    }
+}</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 2</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> <code>if-else if</code> chains: only the first matching condition executes.</li>
+          <li><span class="bullet-dot">▸</span> Ternary: <code>condition ? trueVal : falseVal</code> — use for simple one-liners, avoid nesting.</li>
+          <li><span class="bullet-dot">▸</span> Switch works with: int, char, String, enum (not long, float, double).</li>
+          <li><span class="bullet-dot">▸</span> Without <code>break</code>, switch falls through to the next case — classic bug source.</li>
+          <li><span class="bullet-dot">▸</span> Java 14+ switch expressions use <code>-></code> arrow, no fall-through, more concise.</li>
+          <li><span class="bullet-dot">▸</span> Use switch when checking same variable against multiple constants. Use if-else for ranges/complex conditions.</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 2</div>
+        <div class="interview-tip"><p><strong>Q: What data types can be used in a switch statement?</strong><br>Answer: byte, short, int, char, String (Java 7+), and enum. Cannot use long, float, or double.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is switch fall-through?</strong><br>Answer: Without a <code>break</code> statement, execution continues to the next case block regardless of whether its condition matches. Can be intentional (for grouping) or a bug.</p></div>
+        <div class="interview-tip"><p><strong>Q: Can you use ternary operator with void methods?</strong><br>Answer: No. Ternary must return a value. It cannot call void methods on each branch — use if-else for that.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 3, title: "Loops & Problem Solving",
+    topics: ["Need for Loops", "While Loop", "Do-While Loop", "For Loop", "Which Loop to Use"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Why Loops?</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> Loops are like a <strong>washing machine</strong>. Instead of hand-washing each shirt one by one, you throw them all in and let it repeat the wash cycle automatically. Loops automate repetition.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>For Loop — When you know how many times</h4>
+          <p>Structure: <code>for(init; condition; update)</code>. The counter variable scope is limited to the loop. Best when iteration count is known upfront — e.g., iterating an array of size n.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>While Loop — When condition-driven</h4>
+          <p>Checks condition FIRST. If false on first check, body never executes. Best for reading files, waiting for user input, or processing streams where you don't know how many items exist.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Do-While — Guaranteed First Execution</h4>
+          <p>Executes the body FIRST, then checks condition. Guarantees at least one run. Classic use: menu-driven programs where you need to display the menu at least once before checking the user's choice.</p>
+        </div>
+        <div class="edge-case">
+          <p>⚠️ <strong>Infinite loop watch:</strong> While and do-while can easily become infinite if you forget to update the loop variable. Always ensure the condition will eventually become false.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Loops Code Examples</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">For Loop — Print multiplication table</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= <span class="num">10</span>; i++) {
+    System.out.<span class="fn">println</span>(<span class="str">"5 × "</span> + i + <span class="str">" = "</span> + (<span class="num">5</span> * i));
+}
+
+<span class="cmt">// Nested for — 2D pattern (important for array traversal)</span>
+<span class="kw">for</span> (<span class="kw">int</span> row = <span class="num">1</span>; row <= <span class="num">3</span>; row++) {
+    <span class="kw">for</span> (<span class="kw">int</span> col = <span class="num">1</span>; col <= <span class="num">3</span>; col++) {
+        System.out.<span class="fn">print</span>(row * col + <span class="str">"\t"</span>);
+    }
+    System.out.<span class="fn">println</span>();
+}</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">While — Reading DB results (real-world)</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// Simulating reading records until none left</span>
+<span class="kw">int</span> recordsFetched = fetchNextBatch();
+<span class="kw">while</span> (recordsFetched > <span class="num">0</span>) {
+    process(records);
+    recordsFetched = fetchNextBatch();
+}
+
+<span class="cmt">// Classic: reverse a number</span>
+<span class="kw">int</span> num = <span class="num">1234</span>, reversed = <span class="num">0</span>;
+<span class="kw">while</span> (num != <span class="num">0</span>) {
+    reversed = reversed * <span class="num">10</span> + num % <span class="num">10</span>;
+    num /= <span class="num">10</span>;
+}
+System.out.<span class="fn">println</span>(reversed); <span class="cmt">// 4321</span></code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">break & continue — Loop control</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// break — exit loop early</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < <span class="num">10</span>; i++) {
+    <span class="kw">if</span> (i == <span class="num">5</span>) <span class="kw">break</span>;  <span class="cmt">// stops at 5</span>
+    System.out.<span class="fn">print</span>(i + <span class="str">" "</span>); <span class="cmt">// 0 1 2 3 4</span>
+}
+
+<span class="cmt">// continue — skip current iteration</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < <span class="num">6</span>; i++) {
+    <span class="kw">if</span> (i % <span class="num">2</span> == <span class="num">0</span>) <span class="kw">continue</span>; <span class="cmt">// skip evens</span>
+    System.out.<span class="fn">print</span>(i + <span class="str">" "</span>); <span class="cmt">// 1 3 5</span>
+}</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 3</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> For loop: use when iteration count is known. While: use when condition-driven. Do-while: when body must run at least once.</li>
+          <li><span class="bullet-dot">▸</span> Do-while checks condition AFTER body. While checks BEFORE. Key difference!</li>
+          <li><span class="bullet-dot">▸</span> <code>break</code> exits the loop entirely. <code>continue</code> skips to the next iteration.</li>
+          <li><span class="bullet-dot">▸</span> For loop variable scope is limited to the loop block.</li>
+          <li><span class="bullet-dot">▸</span> Enhanced for (for-each) <code>for(int x : arr)</code> — no index access, read-only.</li>
+          <li><span class="bullet-dot">▸</span> Infinite loop: <code>while(true)</code> — must have a break inside to exit.</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 3</div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between while and do-while?</strong><br>Answer: while checks condition first (may never execute). do-while executes body first, then checks (always runs at least once).</p></div>
+        <div class="interview-tip"><p><strong>Q: Find if a number is prime using a for loop.</strong><br>Answer: Loop from 2 to sqrt(n). If any i divides n, it's not prime. Checking up to sqrt(n) is the optimized approach O(√n) vs O(n).</p></div>
+      </div>
+    `
+  },
+  {
+    num: 4, title: "Core OOP Foundations",
+    topics: ["Class & Object", "Methods", "Method Overloading", "Stack vs Heap", "Constructors", "this keyword", "Encapsulation"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Class & Object — The Blueprint Concept</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> A <strong>class</strong> is a blueprint for a house. An <strong>object</strong> is the actual house built from that blueprint. You can build many houses (objects) from one blueprint (class). Each house has its own color, size (state), and you can open/close doors (methods).</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Stack vs Heap Memory — Critical!</h4>
+          <p><strong>Stack:</strong> Stores primitives and method call frames. LIFO structure. Automatically managed. Each thread has its own stack. Very fast access.<br><br><strong>Heap:</strong> Stores all objects. Shared across threads. Managed by Garbage Collector. Slower than stack. When you do <code>new MyClass()</code>, the object lives in heap. The reference variable lives in stack, pointing to heap.</p>
+        </div>
+        <div class="memory-diagram">
+          <div class="memory-col">
+            <h5>STACK</h5>
+            <div class="memory-frame stack-frame"><p>ref → 0x101</p><small>Person p (reference)</small></div>
+            <div class="memory-frame stack-frame"><p>age = 25</p><small>int age (primitive)</small></div>
+            <div class="memory-frame stack-frame"><p>main()</p><small>method frame</small></div>
+          </div>
+          <div class="memory-col">
+            <h5>HEAP</h5>
+            <div class="memory-frame heap-frame"><p>0x101</p><small>Person object</small></div>
+            <div class="memory-frame heap-frame"><p>name="Alice"</p><small>String object</small></div>
+          </div>
+        </div>
+        <div class="explanation-card">
+          <h4>Constructors</h4>
+          <p>Special method called when object is created with <code>new</code>. Same name as class, no return type. <strong>Default constructor</strong> = provided by compiler if you write none. <strong>Parameterized constructor</strong> = accepts arguments to initialize state. If you define any constructor, compiler stops providing the default one!</p>
+        </div>
+        <div class="explanation-card">
+          <h4>this Keyword</h4>
+          <p>Refers to the current object instance. Used to: (1) resolve naming conflicts between instance variables and parameters, (2) call another constructor in the same class <code>this(args)</code> — must be the FIRST statement, (3) pass current object as argument.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Encapsulation — Data Hiding</h4>
+          <p>Keep fields <code>private</code>, expose via public <code>getters/setters</code>. This lets you add validation logic in setters, making your class safer. In Spring Boot, encapsulated POJOs become the backbone of your entity and DTO classes.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">OOP Foundations Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Complete Person class — Encapsulation + Constructors</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">Person</span> {
+    <span class="cmt">// private fields — encapsulation</span>
+    <span class="kw">private</span> String name;
+    <span class="kw">private int</span> age;
+
+    <span class="cmt">// Default constructor</span>
+    <span class="kw">public</span> <span class="fn">Person</span>() {
+        <span class="kw">this</span>.<span class="fn">Person</span>(<span class="str">"Unknown"</span>, <span class="num">0</span>); <span class="cmt">// constructor chaining</span>
+    }
+
+    <span class="cmt">// Parameterized constructor</span>
+    <span class="kw">public</span> <span class="fn">Person</span>(String name, <span class="kw">int</span> age) {
+        <span class="kw">this</span>.name = name;  <span class="cmt">// 'this' resolves naming conflict</span>
+        <span class="kw">this</span>.age = age;
+    }
+
+    <span class="cmt">// Getter with no side effects</span>
+    <span class="kw">public</span> String <span class="fn">getName</span>() { <span class="kw">return</span> name; }
+
+    <span class="cmt">// Setter with validation — power of encapsulation!</span>
+    <span class="kw">public void</span> <span class="fn">setAge</span>(<span class="kw">int</span> age) {
+        <span class="kw">if</span> (age < <span class="num">0</span> || age > <span class="num">150</span>)
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Invalid age"</span>);
+        <span class="kw">this</span>.age = age;
+    }
+
+    <span class="kw">public int</span> <span class="fn">getAge</span>() { <span class="kw">return</span> age; }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public</span> String <span class="fn">toString</span>() {
+        <span class="kw">return</span> <span class="str">"Person{name='"</span> + name + <span class="str">"', age="</span> + age + <span class="str">"}"</span>;
+    }
+}
+
+<span class="cmt">// Usage</span>
+<span class="cls">Person</span> p = <span class="kw">new</span> <span class="cls">Person</span>(<span class="str">"Alice"</span>, <span class="num">30</span>);
+System.out.<span class="fn">println</span>(p); <span class="cmt">// Person{name='Alice', age=30}</span></code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Method Overloading — Same name, different signature</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">Calculator</span> {
+    <span class="cmt">// Overloaded methods — resolved at COMPILE time</span>
+    <span class="kw">public int</span> <span class="fn">add</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a + b; }
+    <span class="kw">public double</span> <span class="fn">add</span>(<span class="kw">double</span> a, <span class="kw">double</span> b) { <span class="kw">return</span> a + b; }
+    <span class="kw">public int</span> <span class="fn">add</span>(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> c) { <span class="kw">return</span> a + b + c; }
+
+    <span class="cmt">// Return type alone does NOT differentiate overloads!</span>
+    <span class="cmt">// public String add(int a, int b) → COMPILE ERROR</span>
+}</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 4</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Class = blueprint. Object = instance created with <code>new</code>.</li>
+          <li><span class="bullet-dot">▸</span> Stack: primitives + method frames. Heap: all objects. Stack is per-thread; heap is shared.</li>
+          <li><span class="bullet-dot">▸</span> Constructor: same name as class, no return type, called with <code>new</code>.</li>
+          <li><span class="bullet-dot">▸</span> If you define any constructor, compiler stops generating the default one.</li>
+          <li><span class="bullet-dot">▸</span> <code>this</code>: refers to current object. <code>this(args)</code>: constructor chaining — MUST be first statement.</li>
+          <li><span class="bullet-dot">▸</span> Encapsulation: private fields + public getters/setters = controlled access with validation.</li>
+          <li><span class="bullet-dot">▸</span> Method overloading: same name, different parameter list. Resolved at compile time (not runtime).</li>
+          <li><span class="bullet-dot">▸</span> Objects passed to methods: reference is passed (changes to object's fields persist, but reassigning the reference doesn't).</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 4</div>
+        <div class="interview-tip"><p><strong>Q: Where are objects stored in Java?</strong><br>Answer: Objects are stored on the heap. References to those objects are stored on the stack.</p></div>
+        <div class="interview-tip"><p><strong>Q: Can we overload a method by changing only the return type?</strong><br>Answer: No. Method signature includes method name + parameter types only, not return type. Changing only the return type causes a compile error.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is constructor chaining?</strong><br>Answer: Calling one constructor from another using <code>this()</code> within the same class. <code>this()</code> must be the first statement in the constructor body.</p></div>
+        <div class="interview-tip"><p><strong>Q: Is Java pass-by-value or pass-by-reference?</strong><br>Answer: Always pass-by-value. For primitives, the value is copied. For objects, the reference (memory address) is copied — so you can mutate the object's fields, but you cannot make the caller's reference point to a new object.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 5, title: "Arrays & Strings",
+    topics: ["1D & Multi-Dimensional Arrays", "Jagged Arrays", "Array of Objects", "Enhanced For Loop", "String", "Mutable vs Immutable", "StringBuilder"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Arrays — Fixed-Size, Indexed Collection</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> An array is like a <strong>row of numbered lockers</strong> in a school. Once built, you can't add more lockers. Each locker (index) holds one item. Access any locker directly by number — O(1) time.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Array Internals</h4>
+          <p>Arrays are objects in Java (stored on heap). The variable holds a reference to the array. Indexing starts at 0. Accessing index ≥ length throws <code>ArrayIndexOutOfBoundsException</code>. Arrays store both primitives AND object references.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>String — Immutable by Design</h4>
+          <p>Strings in Java are <strong>immutable</strong> — once created, cannot be modified. Why? Security (passwords in network calls), thread safety, and the <strong>String Pool</strong> optimization. When you concatenate Strings in a loop, each concat creates a new object — <code>O(n²)</code> complexity. Use StringBuilder instead.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>String Pool (Intern Pool)</h4>
+          <p><code>String s1 = "Hello"</code> → stored in String Pool (heap). <code>String s2 = "Hello"</code> → reuses same object. So <code>s1 == s2</code> is true. But <code>String s3 = new String("Hello")</code> → creates new object in heap (bypasses pool). Always use <code>.equals()</code> to compare String content!</p>
+        </div>
+        <div class="explanation-card">
+          <h4>StringBuilder vs StringBuffer</h4>
+          <p><strong>StringBuilder:</strong> Mutable, NOT thread-safe, faster. Use in single-threaded code.<br><strong>StringBuffer:</strong> Mutable, thread-safe (synchronized), slower. Use in multi-threaded environments where multiple threads build a string.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Arrays & Strings Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Arrays — 1D, 2D, Jagged</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// 1D Array</span>
+<span class="kw">int</span>[] scores = {<span class="num">85</span>, <span class="num">92</span>, <span class="num">78</span>, <span class="num">95</span>};
+System.out.<span class="fn">println</span>(scores.length); <span class="cmt">// 4</span>
+
+<span class="cmt">// 2D Array (matrix)</span>
+<span class="kw">int</span>[][] matrix = {
+    {<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>},
+    {<span class="num">4</span>, <span class="num">5</span>, <span class="num">6</span>}
+};
+System.out.<span class="fn">println</span>(matrix[<span class="num">1</span>][<span class="num">2</span>]); <span class="cmt">// 6</span>
+
+<span class="cmt">// Jagged Array (rows of different sizes)</span>
+<span class="kw">int</span>[][] jagged = <span class="kw">new int</span>[<span class="num">3</span>][];
+jagged[<span class="num">0</span>] = <span class="kw">new int</span>[]{<span class="num">1</span>, <span class="num">2</span>};
+jagged[<span class="num">1</span>] = <span class="kw">new int</span>[]{<span class="num">3</span>, <span class="num">4</span>, <span class="num">5</span>};
+jagged[<span class="num">2</span>] = <span class="kw">new int</span>[]{<span class="num">6</span>};
+
+<span class="cmt">// Enhanced for-each</span>
+<span class="kw">for</span> (<span class="kw">int</span> score : scores) {
+    System.out.<span class="fn">print</span>(score + <span class="str">" "</span>);
+}</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">String immutability + StringBuilder</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// String immutability demo</span>
+String s = <span class="str">"Hello"</span>;
+s.<span class="fn">toUpperCase</span>(); <span class="cmt">// returns NEW string, s unchanged!</span>
+System.out.<span class="fn">println</span>(s); <span class="cmt">// still "Hello"</span>
+s = s.<span class="fn">toUpperCase</span>(); <span class="cmt">// must reassign</span>
+
+<span class="cmt">// BAD — O(n²) complexity in loops</span>
+String result = <span class="str">""</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < <span class="num">1000</span>; i++) {
+    result += i; <span class="cmt">// creates 1000 String objects!</span>
+}
+
+<span class="cmt">// GOOD — StringBuilder O(n)</span>
+StringBuilder sb = <span class="kw">new</span> <span class="cls">StringBuilder</span>();
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < <span class="num">1000</span>; i++) {
+    sb.<span class="fn">append</span>(i);
+}
+String result2 = sb.<span class="fn">toString</span>(); <span class="cmt">// one object!</span>
+
+<span class="cmt">// String == vs .equals()</span>
+String a = <span class="str">"Java"</span>;
+String b = <span class="str">"Java"</span>;
+String c = <span class="kw">new</span> String(<span class="str">"Java"</span>);
+System.out.<span class="fn">println</span>(a == b);       <span class="cmt">// true (same pool object)</span>
+System.out.<span class="fn">println</span>(a == c);       <span class="cmt">// false (different heap object)</span>
+System.out.<span class="fn">println</span>(a.<span class="fn">equals</span>(c)); <span class="cmt">// true (content comparison)</span></code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 5</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Arrays: fixed size, 0-indexed, stored on heap. Access out of bounds = ArrayIndexOutOfBoundsException.</li>
+          <li><span class="bullet-dot">▸</span> Jagged array: 2D array where each row can have different length.</li>
+          <li><span class="bullet-dot">▸</span> Strings are immutable — all String methods return NEW strings, never modify in-place.</li>
+          <li><span class="bullet-dot">▸</span> String Pool: literal strings are reused from pool. <code>new String()</code> bypasses pool.</li>
+          <li><span class="bullet-dot">▸</span> Always use <code>.equals()</code> to compare String content, never <code>==</code>.</li>
+          <li><span class="bullet-dot">▸</span> StringBuilder: mutable, not thread-safe, fast. StringBuffer: mutable, thread-safe, slower.</li>
+          <li><span class="bullet-dot">▸</span> String concatenation in loops is O(n²). Use StringBuilder for O(n).</li>
+          <li><span class="bullet-dot">▸</span> Arrays drawback: fixed size. Solution → ArrayList (Module 12).</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 5</div>
+        <div class="interview-tip"><p><strong>Q: Why is String immutable in Java?</strong><br>Answer: Three reasons: (1) Security — Strings used in network connections, passwords can't be altered by other code. (2) Thread safety — immutable objects are inherently thread-safe. (3) String Pool — immutability allows reuse of String literals, saving memory.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between String, StringBuilder, and StringBuffer?</strong><br>Answer: String is immutable. StringBuilder is mutable and not thread-safe (fast). StringBuffer is mutable and thread-safe (synchronized, slower).</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the String Pool?</strong><br>Answer: A special memory area in the heap where Java stores string literals. When you create a string literal, JVM checks the pool first — if it exists, returns the same reference. <code>new String()</code> always creates a new object, bypassing the pool.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 6, title: "Advanced OOP",
+    topics: ["Inheritance", "Method Overriding", "Polymorphism", "Dynamic Dispatch", "super keyword", "final keyword", "Object class", "Upcasting & Downcasting"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Inheritance — Code Reuse</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> A <strong>child inherits traits from parents</strong>. A <code>Dog</code> class inherits from <code>Animal</code> — gets all animal behaviors (breathe, eat) for free, and adds its own (bark). Java supports single inheritance (one parent), but multiple via interfaces.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Method Overriding vs Overloading</h4>
+          <p><strong>Overriding:</strong> Child provides its own implementation of a parent's method. Same name, same signature. Resolved at RUNTIME (dynamic dispatch). <br><strong>Overloading:</strong> Same class, same name, different parameters. Resolved at COMPILE time.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Polymorphism & Dynamic Method Dispatch</h4>
+          <p>The ability to process objects of different types through a uniform interface. <strong>Dynamic dispatch:</strong> When a parent reference holds a child object, calling an overridden method invokes the CHILD's version at runtime. This is the backbone of the Open/Closed Principle in SOLID design.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Upcasting vs Downcasting</h4>
+          <p><strong>Upcasting</strong> (Child → Parent): Always safe, automatic. <code>Animal a = new Dog()</code>. You can only access Animal's methods via 'a'. <br><strong>Downcasting</strong> (Parent → Child): Manual, can throw <code>ClassCastException</code>. Always check with <code>instanceof</code> before downcasting.</p>
+        </div>
+        <div class="edge-case">
+          <p>⚠️ <strong>Important:</strong> You cannot override static methods or private methods. You cannot override a final method. Overriding uses <code>@Override</code> annotation — always use it to let the compiler catch mistakes.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Advanced OOP Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Inheritance + Polymorphism (Payment system)</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">Payment</span> {  <span class="cmt">// Parent</span>
+    <span class="kw">protected</span> String currency = <span class="str">"USD"</span>;
+
+    <span class="kw">public void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount) {
+        System.out.<span class="fn">println</span>(<span class="str">"Processing "</span> + amount + <span class="str">" "</span> + currency);
+    }
+}
+
+<span class="kw">public class</span> <span class="cls">CreditCardPayment</span> <span class="kw">extends</span> <span class="cls">Payment</span> {
+    <span class="ann">@Override</span>
+    <span class="kw">public void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount) {
+        System.out.<span class="fn">println</span>(<span class="str">"Credit card fee: "</span> + amount * <span class="num">0.02</span>);
+        <span class="kw">super</span>.<span class="fn">processPayment</span>(amount); <span class="cmt">// call parent method</span>
+    }
+}
+
+<span class="kw">public class</span> <span class="cls">UPIPayment</span> <span class="kw">extends</span> <span class="cls">Payment</span> {
+    <span class="ann">@Override</span>
+    <span class="kw">public void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount) {
+        System.out.<span class="fn">println</span>(<span class="str">"UPI: free transfer of "</span> + amount);
+    }
+}
+
+<span class="cmt">// Polymorphism — Dynamic dispatch in action</span>
+<span class="cls">Payment</span>[] payments = {
+    <span class="kw">new</span> <span class="cls">CreditCardPayment</span>(),
+    <span class="kw">new</span> <span class="cls">UPIPayment</span>()
+};
+<span class="kw">for</span> (<span class="cls">Payment</span> p : payments) {
+    p.<span class="fn">processPayment</span>(<span class="num">1000.0</span>); <span class="cmt">// calls correct subclass version!</span>
+}</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Upcasting & Downcasting</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cls">Animal</span> a = <span class="kw">new</span> <span class="cls">Dog</span>();  <span class="cmt">// Upcasting — safe, automatic</span>
+a.<span class="fn">eat</span>();  <span class="cmt">// OK — Animal method</span>
+<span class="cmt">// a.bark(); — COMPILE ERROR, Animal ref can't see Dog methods</span>
+
+<span class="cmt">// Downcasting — needs explicit cast + instanceof check</span>
+<span class="kw">if</span> (a <span class="kw">instanceof</span> <span class="cls">Dog</span> dog) {  <span class="cmt">// Java 16+ pattern matching</span>
+    dog.<span class="fn">bark</span>();  <span class="cmt">// safe!</span>
+}</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 6</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Inheritance: <code>extends</code> keyword. Java supports single inheritance for classes.</li>
+          <li><span class="bullet-dot">▸</span> Overriding: same signature in child class. Resolved at runtime. Use @Override annotation.</li>
+          <li><span class="bullet-dot">▸</span> Overloading = compile-time. Overriding = runtime. Key interview distinction!</li>
+          <li><span class="bullet-dot">▸</span> <code>super</code>: access parent class fields/methods. <code>super()</code>: call parent constructor (must be first).</li>
+          <li><span class="bullet-dot">▸</span> <code>final</code> class: cannot be extended. final method: cannot be overridden. final variable: constant.</li>
+          <li><span class="bullet-dot">▸</span> Upcasting safe (auto). Downcasting may throw ClassCastException — always use instanceof first.</li>
+          <li><span class="bullet-dot">▸</span> Dynamic dispatch: parent reference calls child's overridden method at runtime.</li>
+          <li><span class="bullet-dot">▸</span> Object class: ultimate parent of all Java classes. Has: equals(), hashCode(), toString(), getClass().</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 6</div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between method overloading and overriding?</strong><br>Answer: Overloading — same class, same name, different parameters, compile-time resolution. Overriding — child class, same signature as parent, runtime resolution (dynamic dispatch).</p></div>
+        <div class="interview-tip"><p><strong>Q: Can you override a static method in Java?</strong><br>Answer: No. Static methods belong to the class, not the instance. You can hide a static method in a subclass (method hiding), but it's resolved at compile time based on reference type, not runtime type.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the contract between equals() and hashCode()?</strong><br>Answer: If two objects are equal (equals() returns true), they MUST have the same hashCode. The reverse is not required — two objects with the same hashCode may not be equal (collision). Violating this breaks HashMap and HashSet behavior.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 7, title: "Java Advanced Fundamentals",
+    topics: ["Static variables, methods, blocks", "Naming conventions", "Anonymous objects", "Packages", "Access Modifiers", "Wrapper Classes"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Static — Class-Level, Not Instance-Level</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> A school has 500 students. Each student (instance) has their own name and roll number. But the <strong>school name</strong> (static) is the same for everyone. Static members belong to the class itself, not to any individual object.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Static Block — Class Initialization</h4>
+          <p>Runs once when the class is first loaded into memory by the ClassLoader. Runs BEFORE any constructor. Used to initialize static resources: database connection pools, reading config files, loading native libraries.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Access Modifiers</h4>
+          <ul>
+            <li><code>public</code>: accessible everywhere</li>
+            <li><code>protected</code>: same package + subclasses</li>
+            <li><code>default</code> (no modifier): same package only</li>
+            <li><code>private</code>: same class only</li>
+          </ul>
+        </div>
+        <div class="explanation-card">
+          <h4>Wrapper Classes</h4>
+          <p>Every primitive has an Object wrapper: int → Integer, double → Double, char → Character. Why? Collections can only hold Objects, not primitives. Autoboxing/Unboxing: Java automatically converts between primitive and wrapper. But == on wrappers compares references, not values! Integer caches -128 to 127 (interview trap).</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Static & Wrapper Classes Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Static — Counter + Singleton pattern</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">DatabaseConnection</span> {
+    <span class="kw">private static</span> <span class="cls">DatabaseConnection</span> instance;
+    <span class="kw">private static int</span> connectionCount = <span class="num">0</span>;
+
+    <span class="cmt">// Static block — runs once on class load</span>
+    <span class="kw">static</span> {
+        System.out.<span class="fn">println</span>(<span class="str">"DB driver loaded"</span>);
+        <span class="cmt">// Class.forName("com.mysql.Driver");</span>
+    }
+
+    <span class="kw">private</span> <span class="fn">DatabaseConnection</span>() { connectionCount++; }
+
+    <span class="cmt">// Singleton: only one DB connection</span>
+    <span class="kw">public static</span> <span class="cls">DatabaseConnection</span> <span class="fn">getInstance</span>() {
+        <span class="kw">if</span> (instance == <span class="kw">null</span>)
+            instance = <span class="kw">new</span> <span class="cls">DatabaseConnection</span>();
+        <span class="kw">return</span> instance;
+    }
+    <span class="kw">public static int</span> <span class="fn">getCount</span>() { <span class="kw">return</span> connectionCount; }
+}</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Wrapper classes — Autoboxing trap</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// Autoboxing</span>
+Integer x = <span class="num">5</span>;  <span class="cmt">// int → Integer (automatic)</span>
+<span class="kw">int</span> y = x;      <span class="cmt">// Integer → int (unboxing)</span>
+
+<span class="cmt">// INTERVIEW TRAP: Integer cache (-128 to 127)</span>
+Integer a = <span class="num">127</span>;
+Integer b = <span class="num">127</span>;
+System.out.<span class="fn">println</span>(a == b);  <span class="cmt">// true (cached!)</span>
+
+Integer c = <span class="num">200</span>;
+Integer d = <span class="num">200</span>;
+System.out.<span class="fn">println</span>(c == d);  <span class="cmt">// false (not cached!)</span>
+System.out.<span class="fn">println</span>(c.<span class="fn">equals</span>(d)); <span class="cmt">// true (always use equals!)</span>
+
+<span class="cmt">// Useful wrapper methods</span>
+String s = <span class="str">"42"</span>;
+<span class="kw">int</span> num = Integer.<span class="fn">parseInt</span>(s); <span class="cmt">// String → int</span>
+<span class="kw">int</span> max = Integer.MAX_VALUE;     <span class="cmt">// 2,147,483,647</span>
+String bin = Integer.<span class="fn">toBinaryString</span>(<span class="num">10</span>); <span class="cmt">// "1010"</span></code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 7</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Static = class-level, shared across all instances. Access via class name, not object.</li>
+          <li><span class="bullet-dot">▸</span> Static block runs once on class load, before constructors.</li>
+          <li><span class="bullet-dot">▸</span> Static methods cannot access instance variables or <code>this</code>.</li>
+          <li><span class="bullet-dot">▸</span> Access: public > protected > default > private (widest to narrowest).</li>
+          <li><span class="bullet-dot">▸</span> Wrapper classes allow primitives in collections. Autoboxing is automatic.</li>
+          <li><span class="bullet-dot">▸</span> Integer caches -128 to 127 — <code>==</code> on cached integers returns true!</li>
+          <li><span class="bullet-dot">▸</span> Always use <code>.equals()</code> to compare wrapper objects.</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 7</div>
+        <div class="interview-tip"><p><strong>Q: Why can't we access instance variables in a static method?</strong><br>Answer: Static methods belong to the class and can be called without creating an object. At that point, there's no instance (<code>this</code>) to reference. Instance variables only exist within an object.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the Integer cache in Java?</strong><br>Answer: Java caches Integer objects from -128 to 127. When you autobox ints in this range, the same object is returned. That's why <code>Integer a = 127; Integer b = 127; a == b</code> is true, but <code>Integer a = 200; Integer b = 200; a == b</code> is false.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 8, title: "Abstraction & Interfaces",
+    topics: ["Abstract Classes", "Interfaces", "Inner Classes", "Anonymous Inner Classes", "Enum", "Annotations"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Abstract Classes vs Interfaces</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> An <strong>abstract class</strong> is like a partially built car — the engine and chassis are done, but you must add the specific body style (sports, SUV). An <strong>interface</strong> is like a <strong>contract/agreement</strong> — "any vehicle implementing this must have steer(), brake(), accelerate() — we don't care how."</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Abstract Class</h4>
+          <p>Cannot be instantiated. Can have abstract methods (no body) AND concrete methods. Can have constructors, instance variables, access modifiers. Use when classes share common state AND behavior with some parts unimplemented.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Interface — The Contract</h4>
+          <p>All methods are implicitly public abstract (unless default/static). All variables are implicitly public static final. A class can implement MULTIPLE interfaces (solving multiple inheritance). Java 8+ added default and static methods in interfaces. Java 9+ added private methods.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>When to Choose What?</h4>
+          <ul>
+            <li>Abstract class: IS-A relationship with shared code, single inheritance</li>
+            <li>Interface: CAN-DO relationship (Serializable, Runnable, Comparable), multiple inheritance</li>
+            <li>Modern Java: prefer interfaces with default methods over abstract classes</li>
+          </ul>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Abstraction Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Abstract class + Interface (Payment system)</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// Interface — the contract</span>
+<span class="kw">public interface</span> <span class="cls">Payable</span> {
+    <span class="kw">void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount);
+    <span class="kw">boolean</span> <span class="fn">validatePayment</span>(<span class="kw">double</span> amount);
+
+    <span class="cmt">// Default method (Java 8+)</span>
+    <span class="kw">default</span> String <span class="fn">getReceipt</span>(<span class="kw">double</span> amount) {
+        <span class="kw">return</span> <span class="str">"Receipt for: "</span> + amount;
+    }
+}
+
+<span class="cmt">// Abstract class — partial implementation</span>
+<span class="kw">public abstract class</span> <span class="cls">OnlinePayment</span> <span class="kw">implements</span> <span class="cls">Payable</span> {
+    <span class="kw">protected</span> String gatewayUrl;
+
+    <span class="kw">public</span> <span class="fn">OnlinePayment</span>(String url) { <span class="kw">this</span>.gatewayUrl = url; }
+
+    <span class="cmt">// Concrete — all online payments log</span>
+    <span class="kw">public void</span> <span class="fn">logTransaction</span>(<span class="kw">double</span> amount) {
+        System.out.<span class="fn">println</span>(<span class="str">"Logging: "</span> + amount + <span class="str">" to "</span> + gatewayUrl);
+    }
+    <span class="cmt">// processPayment remains abstract</span>
+}
+
+<span class="cmt">// Concrete implementation</span>
+<span class="kw">public class</span> <span class="cls">RazorpayPayment</span> <span class="kw">extends</span> <span class="cls">OnlinePayment</span> {
+    <span class="kw">public</span> <span class="fn">RazorpayPayment</span>() { <span class="kw">super</span>(<span class="str">"https://razorpay.com"</span>); }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public void</span> <span class="fn">processPayment</span>(<span class="kw">double</span> amount) {
+        <span class="fn">logTransaction</span>(amount);
+        System.out.<span class="fn">println</span>(<span class="str">"Razorpay processed: "</span> + amount);
+    }
+
+    <span class="ann">@Override</span>
+    <span class="kw">public boolean</span> <span class="fn">validatePayment</span>(<span class="kw">double</span> amount) {
+        <span class="kw">return</span> amount > <span class="num">0</span> && amount < <span class="num">100000</span>;
+    }
+}</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 8</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Abstract class: 0-100% abstraction, can have constructors, state, concrete methods.</li>
+          <li><span class="bullet-dot">▸</span> Interface: 100% abstraction (pre-Java 8). Java 8+ allows default + static methods.</li>
+          <li><span class="bullet-dot">▸</span> A class can extend 1 abstract class but implement MULTIPLE interfaces.</li>
+          <li><span class="bullet-dot">▸</span> Interface variables: public static final (constants). Methods: public abstract by default.</li>
+          <li><span class="bullet-dot">▸</span> Enum: fixed set of constants, each is an object, can have fields and methods.</li>
+          <li><span class="bullet-dot">▸</span> Anonymous inner class: one-time use class defined and instantiated inline, no name.</li>
+          <li><span class="bullet-dot">▸</span> @Override, @Deprecated, @SuppressWarnings are built-in annotations.</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 8</div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between abstract class and interface?</strong><br>Answer: Abstract class: single inheritance, can have state + constructors + concrete methods, IS-A relationship. Interface: multiple inheritance, CAN-DO relationship, Java 8+ allows default methods.</p></div>
+        <div class="interview-tip"><p><strong>Q: Can an interface have a constructor?</strong><br>Answer: No. Interfaces cannot be instantiated, so they have no constructors. Their fields are implicitly static, so they don't need instance initialization.</p></div>
+        <div class="interview-tip"><p><strong>Q: Why was default method introduced in Java 8 interfaces?</strong><br>Answer: To allow adding new methods to existing interfaces without breaking all implementing classes. For example, adding forEach() to Collection interface — all existing implementations automatically got it without needing to add code.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 9, title: "Functional Programming",
+    topics: ["Functional Interfaces", "Lambda Expressions", "Method References", "Constructor References", "Optional Class"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Modern Java — Functional Style</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> Lambdas are like <strong>anonymous sticky notes</strong>. Instead of writing a whole letter (full class) just to pass a note, you write a quick sticky note (lambda) on the spot. Short, inline, no ceremony.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Functional Interface</h4>
+          <p>An interface with exactly ONE abstract method. Annotate with <code>@FunctionalInterface</code>. Key built-in ones: <code>Predicate&lt;T&gt;</code> (test/filter), <code>Function&lt;T,R&gt;</code> (transform), <code>Consumer&lt;T&gt;</code> (consume, no return), <code>Supplier&lt;T&gt;</code> (produce, no input).</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Lambda Syntax</h4>
+          <p><code>(params) -> expression</code> or <code>(params) -> { statements; }</code>. A lambda IS an implementation of a functional interface. The compiler infers the target type from context.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Optional — No More NullPointerException</h4>
+          <p>A container that may or may not hold a value. Forces you to explicitly handle the null case. In Spring Boot REST APIs, used widely for findById() responses. Don't use Optional as method parameters — only as return types.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Functional Programming Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Lambdas + Functional Interfaces</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">import</span> java.util.function.*;
+
+<span class="cmt">// Predicate — returns boolean</span>
+Predicate&lt;String&gt; isEmail = s -> s.<span class="fn">contains</span>(<span class="str">"@"</span>);
+System.out.<span class="fn">println</span>(isEmail.<span class="fn">test</span>(<span class="str">"user@gmail.com"</span>)); <span class="cmt">// true</span>
+
+<span class="cmt">// Function — transforms T to R</span>
+Function&lt;String, Integer&gt; toLength = String::length; <span class="cmt">// method ref!</span>
+System.out.<span class="fn">println</span>(toLength.<span class="fn">apply</span>(<span class="str">"Hello"</span>)); <span class="cmt">// 5</span>
+
+<span class="cmt">// Consumer — takes T, returns nothing</span>
+Consumer&lt;String&gt; logger = msg -> System.out.<span class="fn">println</span>(<span class="str">"LOG: "</span> + msg);
+logger.<span class="fn">accept</span>(<span class="str">"User logged in"</span>);
+
+<span class="cmt">// Supplier — takes nothing, returns T</span>
+Supplier&lt;String&gt; greeting = () -> <span class="str">"Hello, World!"</span>;
+System.out.<span class="fn">println</span>(greeting.<span class="fn">get</span>());
+
+<span class="cmt">// Chaining with andThen, compose</span>
+Function&lt;Integer, Integer&gt; doubleIt = x -> x * <span class="num">2</span>;
+Function&lt;Integer, Integer&gt; addTen = x -> x + <span class="num">10</span>;
+Function&lt;Integer, Integer&gt; doubleThenAdd = doubleIt.<span class="fn">andThen</span>(addTen);
+System.out.<span class="fn">println</span>(doubleThenAdd.<span class="fn">apply</span>(<span class="num">5</span>)); <span class="cmt">// 20</span></code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Optional — Spring Boot style</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// Simulating a repository findById</span>
+Optional&lt;User&gt; userOpt = userRepository.<span class="fn">findById</span>(<span class="num">1L</span>);
+
+<span class="cmt">// BAD old way</span>
+<span class="kw">if</span> (userOpt.<span class="fn">isPresent</span>()) {
+    User u = userOpt.<span class="fn">get</span>();
+}
+
+<span class="cmt">// GOOD functional way</span>
+User user = userOpt
+    .<span class="fn">orElseThrow</span>(() -> <span class="kw">new</span> <span class="cls">RuntimeException</span>(<span class="str">"User not found"</span>));
+
+<span class="cmt">// Map and transform</span>
+String name = userOpt
+    .<span class="fn">map</span>(User::getName)
+    .<span class="fn">orElse</span>(<span class="str">"Anonymous"</span>);</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 9</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Functional interface: exactly 1 abstract method. Lambda implements it inline.</li>
+          <li><span class="bullet-dot">▸</span> Predicate&lt;T&gt;: test(T) → boolean. Function&lt;T,R&gt;: apply(T) → R. Consumer&lt;T&gt;: accept(T) → void. Supplier&lt;T&gt;: get() → T.</li>
+          <li><span class="bullet-dot">▸</span> Method reference: <code>Class::method</code> — shorthand for lambda when just calling a method.</li>
+          <li><span class="bullet-dot">▸</span> Lambda captures effectively-final local variables from enclosing scope.</li>
+          <li><span class="bullet-dot">▸</span> Optional: use as return type, not parameter. orElseThrow() is preferred in APIs.</li>
+          <li><span class="bullet-dot">▸</span> Never call Optional.get() without isPresent() check — NoSuchElementException risk.</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 9</div>
+        <div class="interview-tip"><p><strong>Q: What is a functional interface?</strong><br>Answer: An interface with exactly one abstract method. @FunctionalInterface annotation is optional but enables compile-time verification. Lambdas provide inline implementations of functional interfaces.</p></div>
+        <div class="interview-tip"><p><strong>Q: What variables can a lambda capture from its outer scope?</strong><br>Answer: Only effectively final variables — variables that are never modified after assignment. Lambdas cannot capture mutable local variables because it would break thread safety when lambdas are executed later.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 10, title: "Exception Handling",
+    topics: ["Exception Basics", "try-catch", "Multiple catch", "throw & throws", "Custom Exception", "Try-with-resources", "Exception Hierarchy"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Exception Handling — Graceful Failure</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> Exceptions are like a <strong>fire alarm system</strong>. When something goes wrong (fire = exception), the alarm goes off (exception thrown), someone catches it (catch block), and takes corrective action. Without it, the whole building burns (program crashes).</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Exception Hierarchy</h4>
+          <p><code>Throwable</code> → <code>Error</code> (JVM problems — OutOfMemoryError, don't catch these!) and <code>Exception</code>. Exception splits into: <strong>Checked</strong> (must handle — IOException, SQLException) and <strong>Unchecked/RuntimeException</strong> (optional — NullPointerException, ArrayIndexOutOfBoundsException).</p>
+        </div>
+        <div class="explanation-card">
+          <h4>throw vs throws</h4>
+          <p><code>throw</code>: actually throws an exception object. Used inside method body.<br><code>throws</code>: declares that a method MAY throw this exception. Used in method signature to warn callers.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Try-with-Resources (Java 7+)</h4>
+          <p>Automatically closes resources (files, DB connections, streams) even if an exception occurs. Any object implementing <code>AutoCloseable</code> works. Eliminates the need for finally blocks for cleanup — more concise and safer.</p>
+        </div>
+        <div class="edge-case">
+          <p>⚠️ <strong>finally block always runs</strong> — even if return is in try or catch. Only exception: System.exit() or JVM crash.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Exception Handling Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Custom Exception + Spring Boot style</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// Custom checked exception</span>
+<span class="kw">public class</span> <span class="cls">UserNotFoundException</span> <span class="kw">extends</span> <span class="cls">RuntimeException</span> {
+    <span class="kw">private final long</span> userId;
+
+    <span class="kw">public</span> <span class="fn">UserNotFoundException</span>(<span class="kw">long</span> userId) {
+        <span class="kw">super</span>(<span class="str">"User not found with id: "</span> + userId);
+        <span class="kw">this</span>.userId = userId;
+    }
+    <span class="kw">public long</span> <span class="fn">getUserId</span>() { <span class="kw">return</span> userId; }
+}
+
+<span class="cmt">// Service layer usage</span>
+<span class="kw">public</span> <span class="cls">User</span> <span class="fn">findUser</span>(<span class="kw">long</span> id) {
+    <span class="kw">return</span> userRepo.<span class="fn">findById</span>(id)
+        .<span class="fn">orElseThrow</span>(() -> <span class="kw">new</span> <span class="cls">UserNotFoundException</span>(id));
+}
+
+<span class="cmt">// Multi-catch (Java 7+)</span>
+<span class="kw">try</span> {
+    <span class="fn">riskyOperation</span>();
+} <span class="kw">catch</span> (<span class="cls">IOException</span> | <span class="cls">SQLException</span> e) {
+    System.err.<span class="fn">println</span>(<span class="str">"IO or DB error: "</span> + e.<span class="fn">getMessage</span>());
+} <span class="kw">finally</span> {
+    System.out.<span class="fn">println</span>(<span class="str">"Always runs — cleanup here"</span>);
+}
+
+<span class="cmt">// Try-with-resources — auto closes!</span>
+<span class="kw">try</span> (<span class="cls">FileReader</span> fr = <span class="kw">new</span> <span class="cls">FileReader</span>(<span class="str">"data.txt"</span>);
+     <span class="cls">BufferedReader</span> br = <span class="kw">new</span> <span class="cls">BufferedReader</span>(fr)) {
+    String line = br.<span class="fn">readLine</span>();
+    System.out.<span class="fn">println</span>(line);
+} <span class="cmt">// both br and fr auto-closed here, even on exception!</span></code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 10</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Hierarchy: Throwable → Error (don't catch) + Exception (handle these).</li>
+          <li><span class="bullet-dot">▸</span> Checked: must handle at compile time (IOException, SQLException).</li>
+          <li><span class="bullet-dot">▸</span> Unchecked (RuntimeException): optional handling (NPE, AIOOBE).</li>
+          <li><span class="bullet-dot">▸</span> <code>throw</code>: throw an exception. <code>throws</code>: declare in signature.</li>
+          <li><span class="bullet-dot">▸</span> finally always executes — use for guaranteed cleanup.</li>
+          <li><span class="bullet-dot">▸</span> Try-with-resources: auto-closes AutoCloseable objects.</li>
+          <li><span class="bullet-dot">▸</span> Multi-catch: <code>catch(Ex1 | Ex2 e)</code> — Java 7+.</li>
+          <li><span class="bullet-dot">▸</span> Extend RuntimeException for custom unchecked exceptions (Spring Boot style).</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 10</div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between checked and unchecked exceptions?</strong><br>Answer: Checked: declared in method signature with throws, compiler forces handling (IOException). Unchecked (RuntimeException subclasses): optional handling, represent programming errors (NPE, IllegalArgumentException).</p></div>
+        <div class="interview-tip"><p><strong>Q: Can we have try without catch?</strong><br>Answer: Yes — try-finally (without catch) is valid. The finally block runs regardless. Also try-with-resources doesn't need an explicit catch block.</p></div>
+        <div class="interview-tip"><p><strong>Q: What happens if finally block throws an exception?</strong><br>Answer: It suppresses the original exception from the try block. This is dangerous! Only the finally exception propagates. Use try-with-resources to avoid this — it uses "suppressed exceptions" mechanism safely.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 11, title: "Multithreading",
+    topics: ["Threads", "Runnable vs Thread", "Thread Lifecycle", "Sleep & Priority", "Race Conditions"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Multithreading — Concurrent Execution</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> A restaurant with one chef (single-threaded) serves customers sequentially. Add multiple chefs (threads) and they cook simultaneously. But they share the kitchen (memory) — if two chefs grab the same pan at once (race condition), disaster!</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Thread vs Runnable — Which to Use?</h4>
+          <p>Extend <code>Thread</code>: simple, but uses up your single inheritance slot.<br>Implement <code>Runnable</code>: preferred — separates task from thread mechanism, allows implementing other interfaces. With Java 8, just pass a lambda to <code>new Thread(() -> {...})</code>.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Thread Lifecycle</h4>
+          <p>NEW (created) → RUNNABLE (start() called) → RUNNING (CPU allocated) → BLOCKED/WAITING/TIMED_WAITING → TERMINATED. The JVM thread scheduler decides when RUNNABLE → RUNNING.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Race Condition — The Core Problem</h4>
+          <p>When multiple threads access shared mutable state without synchronization, results are unpredictable. Solution: <code>synchronized</code> keyword, <code>ReentrantLock</code>, or atomic classes (<code>AtomicInteger</code>). In Spring Boot, beans are typically singletons — be careful with instance variables in services (should be stateless).</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Multithreading Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Thread creation + synchronization</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="cmt">// Runnable with lambda (preferred modern style)</span>
+<span class="cls">Thread</span> t1 = <span class="kw">new</span> <span class="cls">Thread</span>(() -> {
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i < <span class="num">5</span>; i++) {
+        System.out.<span class="fn">println</span>(Thread.<span class="fn">currentThread</span>().<span class="fn">getName</span>() + <span class="str">": "</span> + i);
+        <span class="kw">try</span> { Thread.<span class="fn">sleep</span>(<span class="num">100</span>); } <span class="kw">catch</span> (<span class="cls">InterruptedException</span> e) {}
+    }
+}, <span class="str">"WorkerThread-1"</span>);
+t1.<span class="fn">start</span>();  <span class="cmt">// DON'T call run() — that's same thread!</span>
+
+<span class="cmt">// Race condition fix with synchronized</span>
+<span class="kw">public class</span> <span class="cls">BankAccount</span> {
+    <span class="kw">private int</span> balance = <span class="num">1000</span>;
+
+    <span class="cmt">// synchronized — only one thread can execute this at a time</span>
+    <span class="kw">public synchronized void</span> <span class="fn">withdraw</span>(<span class="kw">int</span> amount) {
+        <span class="kw">if</span> (balance >= amount) {
+            System.out.<span class="fn">println</span>(Thread.<span class="fn">currentThread</span>().<span class="fn">getName</span>() + <span class="str">" withdrawing"</span>);
+            balance -= amount;
+            System.out.<span class="fn">println</span>(<span class="str">"Balance: "</span> + balance);
+        }
+    }
+}
+
+<span class="cmt">// AtomicInteger — thread-safe counter without synchronized</span>
+<span class="kw">import</span> java.util.concurrent.atomic.AtomicInteger;
+AtomicInteger counter = <span class="kw">new</span> AtomicInteger(<span class="num">0</span>);
+counter.<span class="fn">incrementAndGet</span>(); <span class="cmt">// atomic operation!</span></code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 11</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> start() creates new thread. run() executes in the SAME thread. Always call start().</li>
+          <li><span class="bullet-dot">▸</span> Prefer Runnable over extending Thread — preserves single inheritance slot.</li>
+          <li><span class="bullet-dot">▸</span> Thread.sleep() is static — sleeps current thread. Can be interrupted.</li>
+          <li><span class="bullet-dot">▸</span> Race condition: unsynchronized access to shared mutable state.</li>
+          <li><span class="bullet-dot">▸</span> synchronized: only one thread executes synchronized code on the same object at a time.</li>
+          <li><span class="bullet-dot">▸</span> Deadlock: Thread A holds lock1 waiting for lock2. Thread B holds lock2 waiting for lock1. Prevent by consistent lock ordering.</li>
+          <li><span class="bullet-dot">▸</span> Use AtomicInteger, AtomicBoolean for simple thread-safe counters without full sync overhead.</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 11</div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between start() and run()?</strong><br>Answer: start() creates a new thread and calls run() in that new thread. Calling run() directly executes in the current thread — no new thread is created. Always use start().</p></div>
+        <div class="interview-tip"><p><strong>Q: What is a race condition?</strong><br>Answer: When two or more threads access shared data concurrently and the result depends on the execution order. Solved with synchronization, locks, or atomic variables.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the volatile keyword?</strong><br>Answer: Ensures visibility — changes to a volatile variable are immediately visible to all threads. Prevents CPU caching of the variable. But does NOT ensure atomicity — use AtomicInteger for compound operations like increment.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 12, title: "Collections Framework",
+    topics: ["Collection API", "List / ArrayList", "Set", "Map", "Comparator vs Comparable"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Collections — Dynamic Data Structures</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> Arrays are like <strong>fixed-capacity parking lots</strong>. Collections are like <strong>expandable parking buildings</strong> — dynamically resize, offer different layouts (List = rows, Set = no duplicates, Map = labeled slots).</p>
+        </div>
+        <div class="explanation-card">
+          <h4>ArrayList vs LinkedList</h4>
+          <p><strong>ArrayList:</strong> Dynamic array. O(1) random access. O(n) insert/delete in middle. Great for read-heavy workloads.<br><strong>LinkedList:</strong> Doubly linked. O(1) insert/delete at ends. O(n) random access. Good for queue-like usage.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Set — No Duplicates</h4>
+          <p><strong>HashSet:</strong> No order, O(1) add/remove/contains (uses hashCode). <strong>LinkedHashSet:</strong> Insertion order. <strong>TreeSet:</strong> Sorted order, O(log n). Uses equals() and hashCode() — override both if using custom objects!</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Map — Key-Value Pairs</h4>
+          <p><strong>HashMap:</strong> No order, O(1) get/put. <strong>LinkedHashMap:</strong> Insertion order. <strong>TreeMap:</strong> Sorted by key. <strong>ConcurrentHashMap:</strong> Thread-safe, better than synchronized HashMap.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Comparable vs Comparator</h4>
+          <p><strong>Comparable:</strong> Natural ordering, defined in the class itself via <code>compareTo()</code>. One sort order.<br><strong>Comparator:</strong> External, separate class/lambda. Multiple sort orders possible. Used in Collections.sort() and Stream.sorted().</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Collections Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">List, Set, Map in action</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">import</span> java.util.*;
+
+<span class="cmt">// ArrayList</span>
+List&lt;String&gt; users = <span class="kw">new</span> ArrayList&lt;&gt;();
+users.<span class="fn">add</span>(<span class="str">"Alice"</span>); users.<span class="fn">add</span>(<span class="str">"Bob"</span>); users.<span class="fn">add</span>(<span class="str">"Alice"</span>);
+System.out.<span class="fn">println</span>(users); <span class="cmt">// [Alice, Bob, Alice]</span>
+
+<span class="cmt">// HashSet — removes duplicates</span>
+Set&lt;String&gt; uniqueUsers = <span class="kw">new</span> HashSet&lt;&gt;(users);
+System.out.<span class="fn">println</span>(uniqueUsers); <span class="cmt">// [Alice, Bob] (unordered)</span>
+
+<span class="cmt">// HashMap</span>
+Map&lt;String, Integer&gt; scores = <span class="kw">new</span> HashMap&lt;&gt;();
+scores.<span class="fn">put</span>(<span class="str">"Alice"</span>, <span class="num">95</span>);
+scores.<span class="fn">put</span>(<span class="str">"Bob"</span>, <span class="num">87</span>);
+scores.<span class="fn">getOrDefault</span>(<span class="str">"Charlie"</span>, <span class="num">0</span>); <span class="cmt">// 0 (safe null-check)</span>
+
+<span class="cmt">// Iterating Map</span>
+<span class="kw">for</span> (Map.Entry&lt;String, Integer&gt; entry : scores.<span class="fn">entrySet</span>()) {
+    System.out.<span class="fn">println</span>(entry.<span class="fn">getKey</span>() + <span class="str">" → "</span> + entry.<span class="fn">getValue</span>());
+}
+
+<span class="cmt">// Comparator with lambda</span>
+List&lt;String&gt; names = Arrays.<span class="fn">asList</span>(<span class="str">"Charlie"</span>, <span class="str">"Alice"</span>, <span class="str">"Bob"</span>);
+names.<span class="fn">sort</span>((a, b) -> a.<span class="fn">compareTo</span>(b)); <span class="cmt">// alphabetical</span>
+names.<span class="fn">sort</span>(<span class="cls">Comparator</span>.<span class="fn">comparingInt</span>(String::length)); <span class="cmt">// by length</span></code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 12</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> List: ordered, allows duplicates. Set: no duplicates. Map: key-value pairs.</li>
+          <li><span class="bullet-dot">▸</span> ArrayList: O(1) random access. LinkedList: O(1) insert at ends.</li>
+          <li><span class="bullet-dot">▸</span> HashMap: O(1) avg. TreeMap: O(log n) but sorted.</li>
+          <li><span class="bullet-dot">▸</span> HashSet uses hashCode + equals. Override both for custom objects!</li>
+          <li><span class="bullet-dot">▸</span> Comparable: natural order in class (compareTo). Comparator: external, multiple orders.</li>
+          <li><span class="bullet-dot">▸</span> Use Collections.unmodifiableList() for read-only views.</li>
+          <li><span class="bullet-dot">▸</span> ConcurrentHashMap for thread-safe maps — better than Collections.synchronizedMap().</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 12</div>
+        <div class="interview-tip"><p><strong>Q: How does HashMap work internally?</strong><br>Answer: Array of Nodes (buckets). hashCode() determines bucket index. Multiple keys can hash to same bucket (collision) → stored as LinkedList (Java 7) or balanced tree (Java 8+, when list size > 8). get/put is O(1) average, O(n) worst case.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between HashMap and HashTable?</strong><br>Answer: HashMap: not thread-safe, allows one null key, faster. Hashtable: thread-safe (synchronized), no null keys, slower. Use ConcurrentHashMap instead of Hashtable in modern Java.</p></div>
+        <div class="interview-tip"><p><strong>Q: Comparable vs Comparator?</strong><br>Answer: Comparable — class implements it for natural ordering (one fixed order). Comparator — external strategy, allows multiple sort orders, passed as parameter. Prefer Comparator with lambdas in modern Java.</p></div>
+      </div>
+    `
+  },
+  {
+    num: 13, title: "Stream API",
+    topics: ["Need for Stream API", "forEach, map, filter", "reduce, sorted", "Parallel Streams"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Stream API — Data Processing Pipeline</div>
+        <div class="analogy-box">
+          <p><strong>Analogy:</strong> Stream API is like an <strong>assembly line</strong>. Raw data enters → sorted → filtered → transformed → result collected. Each station does one thing. No loops, no mutations, very readable.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Stream vs Collection</h4>
+          <p>Collections: store data. Streams: process data. Streams are lazy — intermediate operations only execute when a terminal operation is called. A stream can only be consumed ONCE — after terminal operation, it's closed.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Intermediate vs Terminal Operations</h4>
+          <p><strong>Intermediate (lazy, return Stream):</strong> filter(), map(), sorted(), distinct(), limit(), peek()<br><strong>Terminal (trigger execution):</strong> forEach(), collect(), reduce(), count(), findFirst(), anyMatch()</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Parallel Streams</h4>
+          <p>Split data across multiple CPU cores using ForkJoinPool. Use for CPU-intensive operations on large datasets. AVOID for small datasets (overhead > benefit), operations with side effects, or operations requiring sequential order.</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Stream API Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Stream pipeline — real backend scenario</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">import</span> java.util.*;
+<span class="kw">import</span> java.util.stream.*;
+
+List&lt;Integer&gt; scores = Arrays.<span class="fn">asList</span>(<span class="num">85</span>, <span class="num">92</span>, <span class="num">45</span>, <span class="num">78</span>, <span class="num">90</span>, <span class="num">55</span>);
+
+<span class="cmt">// Filter + map + collect</span>
+List&lt;Integer&gt; passing = scores.<span class="fn">stream</span>()
+    .<span class="fn">filter</span>(s -> s >= <span class="num">60</span>)         <span class="cmt">// keep ≥ 60</span>
+    .<span class="fn">map</span>(s -> s + <span class="num">5</span>)              <span class="cmt">// bonus 5 points</span>
+    .<span class="fn">sorted</span>(Comparator.<span class="fn">reverseOrder</span>())
+    .<span class="fn">collect</span>(Collectors.<span class="fn">toList</span>());
+
+<span class="cmt">// reduce — sum all scores</span>
+<span class="kw">int</span> total = scores.<span class="fn">stream</span>()
+    .<span class="fn">reduce</span>(<span class="num">0</span>, Integer::sum);
+
+<span class="cmt">// Statistics</span>
+OptionalDouble avg = scores.<span class="fn">stream</span>()
+    .<span class="fn">mapToInt</span>(Integer::intValue)
+    .<span class="fn">average</span>();
+
+<span class="cmt">// Grouping (powerful!)</span>
+Map&lt;String, List&lt;Integer&gt;&gt; grouped = scores.<span class="fn">stream</span>()
+    .<span class="fn">collect</span>(Collectors.<span class="fn">groupingBy</span>(s -> s >= <span class="num">60</span> ? <span class="str">"Pass"</span> : <span class="str">"Fail"</span>));
+
+<span class="cmt">// Parallel stream — 4 cores = 4x speed potential</span>
+<span class="kw">long</span> count = scores.<span class="fn">parallelStream</span>()
+    .<span class="fn">filter</span>(s -> s > <span class="num">70</span>)
+    .<span class="fn">count</span>();</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Quick Revision — Module 13</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> Streams don't store data — they process. Lazy until terminal operation.</li>
+          <li><span class="bullet-dot">▸</span> A stream can only be consumed once — terminal op closes it.</li>
+          <li><span class="bullet-dot">▸</span> filter() keeps elements matching predicate. map() transforms each element.</li>
+          <li><span class="bullet-dot">▸</span> reduce() aggregates to single value. collect() gathers to collection.</li>
+          <li><span class="bullet-dot">▸</span> Collectors.groupingBy() — group elements by a classifier (very useful).</li>
+          <li><span class="bullet-dot">▸</span> Parallel streams use ForkJoinPool. Not always faster — depends on data size and op type.</li>
+          <li><span class="bullet-dot">▸</span> Avoid side effects in stream operations (don't modify external state).</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Interview Questions — Module 13</div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between map() and flatMap()?</strong><br>Answer: map() transforms each element to another (1-to-1). flatMap() transforms each element to a Stream then flattens all those streams into one (1-to-many → flat). Example: list of lists → flatMap → single list.</p></div>
+        <div class="interview-tip"><p><strong>Q: When should you NOT use parallel streams?</strong><br>Answer: Small datasets (overhead > gain), operations with order dependence, operations with shared mutable state (race conditions), I/O bound operations (threads block, no CPU benefit).</p></div>
+      </div>
+    `
+  },
+  {
+    num: 14, title: "Mini Project",
+    topics: ["Quiz Application", "Question Class", "Service Layer", "Score Calculation"],
+    explain: `
+      <div class="section">
+        <div class="section-title">Mini Project — Quiz Application</div>
+        <div class="analogy-box">
+          <p><strong>Why this project?</strong> This mini project ties together <strong>OOP, Collections, Streams, Exception Handling, and Encapsulation</strong> into a real working application. It mirrors how a Spring Boot service layer is structured.</p>
+        </div>
+        <div class="explanation-card">
+          <h4>Architecture Overview</h4>
+          <ul>
+            <li><strong>Question.java</strong> — POJO (Module 4: Classes, Encapsulation)</li>
+            <li><strong>QuizService.java</strong> — Business logic (Module 8: Service layer)</li>
+            <li><strong>ScoreCalculator.java</strong> — Functional style (Module 9, 13: Lambdas + Streams)</li>
+            <li><strong>QuizException.java</strong> — Custom exception (Module 10)</li>
+            <li><strong>Main.java</strong> — Entry point + Control flow (Module 2, 3)</li>
+          </ul>
+        </div>
+        <div class="explanation-card">
+          <h4>Concepts Demonstrated</h4>
+          <p>Encapsulation (private fields), Collections (List of Questions), Streams (score calculation), Optional (safe retrieval), Custom Exception (invalid answers), enum (difficulty level), StringBuilder (result display).</p>
+        </div>
+      </div>
+    `,
+    code: `
+      <div class="section">
+        <div class="section-title">Quiz Application — Full Code</div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">Question.java — The Model</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">public class</span> <span class="cls">Question</span> {
+    <span class="kw">public enum</span> <span class="cls">Difficulty</span> { EASY, MEDIUM, HARD }
+
+    <span class="kw">private final</span> String text;
+    <span class="kw">private final</span> String[] options;
+    <span class="kw">private final int</span> correctIndex;
+    <span class="kw">private final</span> <span class="cls">Difficulty</span> difficulty;
+
+    <span class="kw">public</span> <span class="fn">Question</span>(String text, String[] options, <span class="kw">int</span> correctIndex, <span class="cls">Difficulty</span> d) {
+        <span class="kw">this</span>.text = text;
+        <span class="kw">this</span>.options = options;
+        <span class="kw">this</span>.correctIndex = correctIndex;
+        <span class="kw">this</span>.difficulty = d;
+    }
+
+    <span class="kw">public boolean</span> <span class="fn">isCorrect</span>(<span class="kw">int</span> answerIndex) {
+        <span class="kw">return</span> answerIndex == correctIndex;
+    }
+
+    <span class="kw">public int</span> <span class="fn">getPoints</span>() {
+        <span class="kw">return switch</span> (difficulty) {
+            <span class="kw">case</span> EASY -> <span class="num">1</span>;
+            <span class="kw">case</span> MEDIUM -> <span class="num">2</span>;
+            <span class="kw">case</span> HARD -> <span class="num">3</span>;
+        };
+    }
+
+    <span class="kw">public</span> String <span class="fn">getText</span>() { <span class="kw">return</span> text; }
+    <span class="kw">public</span> String[] <span class="fn">getOptions</span>() { <span class="kw">return</span> options; }
+}</code></pre>
+        </div>
+        <div class="code-block">
+          <div class="code-header"><span class="code-label">QuizService.java — Business Logic</span><button class="copy-btn">copy</button></div>
+          <pre><code><span class="kw">import</span> java.util.*;
+<span class="kw">import</span> java.util.stream.*;
+
+<span class="kw">public class</span> <span class="cls">QuizService</span> {
+    <span class="kw">private final</span> List&lt;<span class="cls">Question</span>&gt; questions = <span class="kw">new</span> ArrayList&lt;&gt;();
+    <span class="kw">private final</span> Map&lt;Integer, Integer&gt; userAnswers = <span class="kw">new</span> HashMap&lt;&gt;();
+
+    <span class="kw">public void</span> <span class="fn">addQuestion</span>(<span class="cls">Question</span> q) { questions.<span class="fn">add</span>(q); }
+
+    <span class="kw">public void</span> <span class="fn">submitAnswer</span>(<span class="kw">int</span> qIndex, <span class="kw">int</span> answerIndex) {
+        <span class="kw">if</span> (qIndex < <span class="num">0</span> || qIndex >= questions.<span class="fn">size</span>())
+            <span class="kw">throw new</span> <span class="cls">IllegalArgumentException</span>(<span class="str">"Invalid question index"</span>);
+        userAnswers.<span class="fn">put</span>(qIndex, answerIndex);
+    }
+
+    <span class="kw">public int</span> <span class="fn">calculateScore</span>() {
+        <span class="kw">return</span> IntStream.<span class="fn">range</span>(<span class="num">0</span>, questions.<span class="fn">size</span>())
+            .<span class="fn">filter</span>(i -> userAnswers.<span class="fn">containsKey</span>(i))
+            .<span class="fn">filter</span>(i -> questions.<span class="fn">get</span>(i).<span class="fn">isCorrect</span>(userAnswers.<span class="fn">get</span>(i)))
+            .<span class="fn">map</span>(i -> questions.<span class="fn">get</span>(i).<span class="fn">getPoints</span>())
+            .<span class="fn">sum</span>();
+    }
+
+    <span class="kw">public</span> String <span class="fn">getResultSummary</span>() {
+        <span class="kw">int</span> score = <span class="fn">calculateScore</span>();
+        <span class="kw">int</span> maxScore = questions.<span class="fn">stream</span>().<span class="fn">mapToInt</span>(<span class="cls">Question</span>::getPoints).<span class="fn">sum</span>();
+        <span class="kw">return new</span> <span class="cls">StringBuilder</span>()
+            .<span class="fn">append</span>(<span class="str">"Score: "</span>).<span class="fn">append</span>(score)
+            .<span class="fn">append</span>(<span class="str">"/"</span>).<span class="fn">append</span>(maxScore)
+            .<span class="fn">append</span>(<span class="str">" | Grade: "</span>)
+            .<span class="fn">append</span>(score >= maxScore * <span class="num">0.8</span> ? <span class="str">"A"</span> : score >= maxScore * <span class="num">0.6</span> ? <span class="str">"B"</span> : <span class="str">"C"</span>)
+            .<span class="fn">toString</span>();
+    }
+}</code></pre>
+        </div>
+      </div>
+    `,
+    revision: `
+      <div class="section">
+        <div class="section-title">Full Course — Master Revision</div>
+        <ul class="bullet-list">
+          <li><span class="bullet-dot">▸</span> M1: JVM compiles to bytecode. 8 primitives. Widening auto, narrowing manual.</li>
+          <li><span class="bullet-dot">▸</span> M2: if-else-switch for decisions. Switch expressions (Java 14+) with arrows.</li>
+          <li><span class="bullet-dot">▸</span> M3: for=count-known, while=condition-driven, do-while=at-least-once.</li>
+          <li><span class="bullet-dot">▸</span> M4: Stack(primitives+frames) vs Heap(objects). Constructors. Encapsulation. this keyword.</li>
+          <li><span class="bullet-dot">▸</span> M5: Arrays fixed-size. Strings immutable+pooled. StringBuilder for mutable text.</li>
+          <li><span class="bullet-dot">▸</span> M6: Overriding(runtime) vs Overloading(compile). super. Upcasting safe, downcasting risky.</li>
+          <li><span class="bullet-dot">▸</span> M7: static=class-level. Access modifiers. Wrapper classes + Integer cache trap.</li>
+          <li><span class="bullet-dot">▸</span> M8: Abstract(IS-A+state). Interface(CAN-DO+multiple inheritance). Java 8 default methods.</li>
+          <li><span class="bullet-dot">▸</span> M9: Functional interfaces. Lambda. Predicate/Function/Consumer/Supplier. Optional.</li>
+          <li><span class="bullet-dot">▸</span> M10: Checked(must handle) vs Unchecked. throw/throws. Try-with-resources. Custom exceptions.</li>
+          <li><span class="bullet-dot">▸</span> M11: start()≠run(). Race conditions. synchronized. AtomicInteger. Deadlock avoidance.</li>
+          <li><span class="bullet-dot">▸</span> M12: List(ordered+dups). Set(no-dups). Map(k-v). HashMap O(1). Comparable vs Comparator.</li>
+          <li><span class="bullet-dot">▸</span> M13: Streams lazy until terminal. filter/map/reduce/collect. Parallel streams for big CPU tasks.</li>
+          <li><span class="bullet-dot">▸</span> M14: Quiz app combines all modules — OOP + Collections + Streams + Exceptions + Enums.</li>
+        </ul>
+      </div>
+    `,
+    interview: `
+      <div class="section">
+        <div class="section-title">Top System Design & Senior Questions</div>
+        <div class="interview-tip"><p><strong>Q: How would you design a thread-safe Singleton?</strong><br>Answer: Use double-checked locking with volatile, or use enum (most robust), or initialize-on-demand holder pattern. Each prevents double instantiation in multithreaded environments.</p></div>
+        <div class="interview-tip"><p><strong>Q: What SOLID principles does the Quiz project follow?</strong><br>Answer: S — Question and QuizService have single responsibilities. O — new question types can be added without modifying existing code. D — QuizService depends on abstractions. Interface-based design enables easy testing with mocks.</p></div>
+        <div class="interview-tip"><p><strong>Q: What is the difference between fail-fast and fail-safe iterators?</strong><br>Answer: Fail-fast (ArrayList, HashMap iterators): throw ConcurrentModificationException if collection is modified during iteration. Fail-safe (CopyOnWriteArrayList, ConcurrentHashMap): iterate over a copy or use safe concurrent structures — no exception but may not see latest updates.</p></div>
+      </div>
+    `
+  }
+];
+
+let currentModule = 0;
+let currentTab = 'explain';
+const completed = new Set();
+
+function renderSidebar() {
+  const list = document.getElementById('module-list');
+  list.innerHTML = modules.map((m, i) => `
+    <button class="module-btn ${i === currentModule ? 'active' : ''} ${completed.has(i) ? 'completed' : ''}" onclick="selectModule(${i})">
+      <span class="module-num">M${m.num}</span>
+      <span class="module-title-text">${m.title}</span>
+      ${completed.has(i) ? '<span class="module-check">✓</span>' : ''}
+    </button>
+  `).join('');
+  const pct = Math.round((completed.size / modules.length) * 100);
+  document.getElementById('progress-bar-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${completed.size} / ${modules.length} modules completed`;
+}
+
+function renderContent() {
+  const m = modules[currentModule];
+  document.getElementById('module-tag').textContent = `MODULE ${m.num}`;
+  document.getElementById('topic-title').textContent = m.title;
+  document.getElementById('content-area').innerHTML = `
+    <div id="tab-explain" class="tab-panel ${currentTab==='explain'?'active':''}">${m.explain}</div>
+    <div id="tab-code" class="tab-panel ${currentTab==='code'?'active':''}">${m.code}</div>
+    <div id="tab-revision" class="tab-panel ${currentTab==='revision'?'active':''}">${m.revision}</div>
+    <div id="tab-interview" class="tab-panel ${currentTab==='interview'?'active':''}">${m.interview}</div>
+  `;
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    const tabs = ['explain','code','revision','interview'];
+    btn.classList.toggle('active', tabs[i] === currentTab);
+  });
+  document.getElementById('prev-btn').disabled = currentModule === 0;
+  document.getElementById('next-btn').disabled = currentModule === modules.length - 1;
+  const cb = document.getElementById('complete-btn');
+  cb.textContent = completed.has(currentModule) ? '✓ Completed' : 'Mark as complete';
+  cb.classList.toggle('done', completed.has(currentModule));
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.onclick = function() {
+      const code = this.closest('.code-block').querySelector('pre code').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        this.textContent = 'copied!';
+        setTimeout(() => this.textContent = 'copy', 1500);
+      });
+    };
+  });
+}
+
+function showTab(tab) {
+  currentTab = tab;
+  renderContent();
+}
+
+function selectModule(i) {
+  currentModule = i;
+  currentTab = 'explain';
+  renderSidebar();
+  renderContent();
+  document.getElementById('main').scrollTo(0, 0);
+}
+
+function navigate(dir) {
+  const next = currentModule + dir;
+  if (next >= 0 && next < modules.length) {
+    selectModule(next);
+  }
+}
+
+function toggleComplete() {
+  if (completed.has(currentModule)) {
+    completed.delete(currentModule);
+  } else {
+    completed.add(currentModule);
+  }
+  renderSidebar();
+  renderContent();
+}
+
+renderSidebar();
+renderContent();
+</script>

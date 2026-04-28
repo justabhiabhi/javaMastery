@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java Mastery Course: Basics to Advanced</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #b45309;
+      --ink: #17202a;
+      --muted: #5f6c7b;
+      --line: #d8dee8;
+      --panel: #f8fafc;
+      --code-bg: #111827;
+      --code-fg: #e5e7eb;
+      --white: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #eef2f6;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+      color: var(--white);
+      padding: 44px 32px;
+    }
+
+    header h1 {
+      max-width: 1120px;
+      margin: 0 auto 12px;
+      font-size: clamp(2rem, 4vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    header p {
+      max-width: 1120px;
+      margin: 0 auto;
+      color: #dff7f4;
+      font-size: 1.08rem;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    nav {
+      position: sticky;
+      top: 16px;
+      align-self: start;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+    }
+
+    nav h2 {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    nav a {
+      display: block;
+      color: var(--ink);
+      text-decoration: none;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+    }
+
+    nav a:hover {
+      color: var(--primary-dark);
+      background: #e6fffb;
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    section,
+    .intro,
+    .capstone {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    h2,
+    h3,
+    h4 {
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.65rem;
+      color: var(--primary-dark);
+    }
+
+    h3 {
+      margin: 28px 0 10px;
+      color: #1f2937;
+      font-size: 1.2rem;
+    }
+
+    h4 {
+      margin: 20px 0 8px;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .tag {
+      display: inline-block;
+      margin: 0 8px 8px 0;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: var(--primary-dark);
+      background: #ccfbf1;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .note,
+    .analogy,
+    .interview {
+      border-left: 4px solid var(--primary);
+      background: var(--panel);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+
+    .analogy {
+      border-left-color: var(--accent);
+    }
+
+    .interview {
+      border-left-color: #2563eb;
+    }
+
+    ul {
+      padding-left: 22px;
+    }
+
+    code {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      font-size: 0.95em;
+    }
+
+    pre {
+      margin: 12px 0 18px;
+      padding: 16px;
+      overflow-x: auto;
+      color: var(--code-fg);
+      background: var(--code-bg);
+      border-radius: 8px;
+    }
+
+    pre code {
+      color: inherit;
+      font-size: 0.9rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      background: var(--white);
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f1f5f9;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      background: #ffffff;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        position: static;
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Java Mastery Course: Basics to Advanced</h1>
+    <p>
+      A structured path for building real applications, cracking interviews, and understanding how Java works internally.
+      Follow the modules in order. Each topic connects beginner intuition, JVM-level understanding, production-style examples,
+      and quick revision notes.
+    </p>
+  </header>
+
+  <main>
+    <nav aria-label="Course modules">
+      <h2>Course Path</h2>
+      <a href="#module-1">1. Java Fundamentals</a>
+      <a href="#module-2">2. Control Flow</a>
+      <a href="#module-3">3. Loops & Problem Solving</a>
+      <a href="#module-4">4. Core OOP Foundations</a>
+      <a href="#module-5">5. Arrays & Strings</a>
+      <a href="#module-6">6. Advanced OOP</a>
+      <a href="#module-7">7. Java Fundamentals Advanced</a>
+      <a href="#module-8">8. Abstraction & Interfaces</a>
+      <a href="#module-9">9. Functional Programming</a>
+      <a href="#module-10">10. Exception Handling</a>
+      <a href="#module-11">11. Multithreading</a>
+      <a href="#module-12">12. Collections Framework</a>
+      <a href="#module-13">13. Stream API</a>
+      <a href="#module-14">14. Mini Project</a>
+    </nav>
+
+    <div class="content">
+      <div class="intro">
+        <h2>How To Use This Course</h2>
+        <p>
+          Study one module at a time. Type every code sample yourself, then modify it. Java is mastered by repeatedly moving
+          between syntax, memory behavior, object design, and debugging. For interviews, do not memorize answers blindly:
+          explain what happens, why it happens, and what trade-offs exist.
+        </p>
+        <div class="note">
+          <strong>Learning rhythm:</strong> learn the concept, run a tiny program, explain memory behavior, solve two small
+          problems, then connect it to backend code such as validation, service methods, DTOs, or repository logic.
+        </div>
+      </div>
+
+      <section id="module-1">
+        <h2>Module 1: Java Fundamentals</h2>
+        <span class="tag">Basics</span><span class="tag">JVM</span><span class="tag">Execution</span>
+
+        <h3>Introduction of Java</h3>
+        <p>
+          Java is a general-purpose, object-oriented language designed around portability, reliability, and a strong runtime.
+          The famous idea is <strong>write once, run anywhere</strong>: Java source code is compiled into bytecode, and bytecode
+          runs on the Java Virtual Machine.
+        </p>
+        <div class="analogy">
+          <strong>Analogy:</strong> Think of Java source code as a recipe written in English. The compiler converts it into a
+          universal cooking instruction format, and each kitchen has its own trained chef, the JVM, that knows how to execute it.
+        </div>
+        <h4>Deep understanding</h4>
+        <p>
+          Java is not purely compiled like C and not purely interpreted like older scripting languages. It uses a hybrid model:
+          source code becomes bytecode, then the JVM interprets and just-in-time compiles hot code paths into native machine code.
+          This is why Java applications can warm up and become faster over time.
+        </p>
+
+        <h3>JDK, JRE, JVM: How Java Works</h3>
+        <table>
+          <thead>
+            <tr><th>Term</th><th>Meaning</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>JDK</td><td>Java Development Kit</td><td>Tools for developers: compiler, debugger, runtime, packaging tools.</td></tr>
+            <tr><td>JRE</td><td>Java Runtime Environment</td><td>Runtime needed to run Java applications.</td></tr>
+            <tr><td>JVM</td><td>Java Virtual Machine</td><td>Executes bytecode and manages memory, class loading, and garbage collection.</td></tr>
+          </tbody>
+        </table>
+        <pre><code class="language-text">Hello.java --javac--&gt; Hello.class --java command--&gt; JVM executes bytecode</code></pre>
+        <p>
+          Internally, the JVM loads classes through the class loader subsystem, verifies bytecode for safety, allocates objects
+          on the heap, uses stacks for method calls, and reclaims unused heap objects using garbage collection.
+        </p>
+
+        <h3>JDK Setup, IntelliJ Setup</h3>
+        <p>
+          Install an LTS JDK such as Java 21, set <code>JAVA_HOME</code>, ensure <code>java -version</code> and
+          <code>javac -version</code> work, then configure IntelliJ Project SDK to the installed JDK. In real teams, project
+          builds should also define the target Java version in Maven or Gradle so every developer and CI environment compiles
+          consistently.
+        </p>
+
+        <h3>First Java Program & Execution Flow</h3>
+        <pre><code class="language-java">public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, Java");
+    }
+}</code></pre>
+        <p>
+          Execution starts at <code>main</code>. <code>public</code> lets the JVM access it, <code>static</code> allows calling it
+          without creating an object, <code>void</code> means it returns nothing, and <code>String[] args</code> receives command-line
+          arguments.
+        </p>
+        <pre><code class="language-java">public class OrderStartupCheck {
+    public static void main(String[] args) {
+        String environment = args.length == 0 ? "local" : args[0];
+        System.out.println("Starting order service in " + environment + " mode");
+    }
+}</code></pre>
+
+        <h3>Variables, Data Types, Literals</h3>
+        <p>
+          A variable is a named storage location. Primitive variables hold raw values; reference variables hold a reference to an
+          object. Java has eight primitive types: <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>,
+          <code>float</code>, <code>double</code>, <code>char</code>, and <code>boolean</code>.
+        </p>
+        <pre><code class="language-java">int quantity = 5;
+long orderId = 10000000001L;
+double price = 499.99;
+char grade = 'A';
+boolean active = true;
+String customerName = "Anika";</code></pre>
+        <p>
+          Literals are direct values in code, such as <code>10</code>, <code>10L</code>, <code>3.14</code>, <code>'J'</code>,
+          <code>true</code>, or <code>"Java"</code>. For money in backend systems, prefer <code>BigDecimal</code> over
+          <code>double</code> because floating point values can introduce rounding surprises.
+        </p>
+
+        <h3>Type Conversion</h3>
+        <p>
+          Widening conversion is automatic when moving from a smaller compatible type to a larger one. Narrowing conversion needs
+          an explicit cast and may lose data.
+        </p>
+        <pre><code class="language-java">int count = 100;
+long safeCount = count;       // widening
+
+double total = 99.80;
+int roundedDown = (int) total; // narrowing, loses decimal part</code></pre>
+        <div class="interview">
+          <strong>Interview edge case:</strong> <code>byte b = 10;</code> works because the literal fits. But
+          <code>byte b = 128;</code> fails because byte range is -128 to 127.
+        </div>
+
+        <h3>Operators</h3>
+        <p>
+          Arithmetic operators calculate values, relational operators compare values, and logical operators combine boolean
+          conditions. In production code, clear boolean expressions are often better than clever one-liners.
+        </p>
+        <pre><code class="language-java">int stock = 12;
+int requested = 3;
+boolean canFulfill = stock &gt;= requested && requested &gt; 0;
+
+if (canFulfill) {
+    System.out.println("Order can be fulfilled");
+}</code></pre>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Java source code compiles to bytecode, then runs on the JVM.</li>
+          <li>JDK is for development; JVM is the execution engine.</li>
+          <li>Primitive values and object references behave differently in memory.</li>
+          <li>Use explicit casts carefully because narrowing can lose information.</li>
+        </ul>
+      </section>
+
+      <section id="module-2">
+        <h2>Module 2: Control Flow</h2>
+        <span class="tag">Decision Making</span><span class="tag">Branching</span>
+
+        <h3>If, If-Else, Else-If</h3>
+        <p>
+          Control flow lets a program choose different paths. A backend service often uses conditions to validate input,
+          authorize an action, or choose the next status of a request.
+        </p>
+        <div class="analogy">
+          <strong>Analogy:</strong> A traffic signal is control flow: green means go, red means stop, amber means prepare.
+        </div>
+        <pre><code class="language-java">int marks = 82;
+
+if (marks &gt;= 90) {
+    System.out.println("Excellent");
+} else if (marks &gt;= 60) {
+    System.out.println("Pass");
+} else {
+    System.out.println("Needs improvement");
+}</code></pre>
+        <pre><code class="language-java">public String decideApprovalMessage(String status) {
+    if (status == null || status.isBlank()) {
+        return "Status is required";
+    }
+    if ("APPROVED".equals(status)) {
+        return "Record can be promoted";
+    }
+    return "Record is still under workflow";
+}</code></pre>
+
+        <h3>Ternary Operator</h3>
+        <p>
+          The ternary operator is a compact expression form of simple if-else. Use it when it improves readability, not when it
+          hides complex logic.
+        </p>
+        <pre><code class="language-java">int age = 19;
+String category = age &gt;= 18 ? "ADULT" : "MINOR";</code></pre>
+
+        <h3>Switch Statement</h3>
+        <p>
+          Switch is useful when one value maps to multiple clear branches. Modern Java supports switch expressions, which reduce
+          accidental fall-through and make mapping logic cleaner.
+        </p>
+        <pre><code class="language-java">String role = "ADMIN";
+
+String landingPage = switch (role) {
+    case "ADMIN" -&gt; "/admin/dashboard";
+    case "MANAGER" -&gt; "/manager/tasks";
+    case "USER" -&gt; "/home";
+    default -&gt; "/login";
+};</code></pre>
+        <h4>Deep understanding</h4>
+        <p>
+          Traditional switch uses labels and can fall through if <code>break</code> is missing. Switch expressions avoid many
+          fall-through bugs and must produce a value. For strings, switch compares content safely using generated matching logic,
+          not reference identity.
+        </p>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Use if-else for ranges and complex conditions.</li>
+          <li>Use switch when a single value has multiple known cases.</li>
+          <li>Prefer modern switch expressions for clean value mapping.</li>
+          <li>Keep business rules readable; future maintainers should understand them fast.</li>
+        </ul>
+      </section>
+
+      <section id="module-3">
+        <h2>Module 3: Loops & Problem Solving</h2>
+        <span class="tag">Iteration</span><span class="tag">Patterns</span>
+
+        <h3>Need for Loops</h3>
+        <p>
+          Loops repeat work without duplicating code. They are used for processing records, validating collections, retrying
+          operations, and solving coding interview problems.
+        </p>
+        <div class="analogy">
+          <strong>Analogy:</strong> Checking every student attendance manually is repetitive. A loop is the rule: for each student,
+          mark present or absent.
+        </div>
+
+        <h3>While Loop</h3>
+        <p>
+          A while loop runs as long as the condition is true. Use it when you do not know the exact number of iterations in
+          advance.
+        </p>
+        <pre><code class="language-java">int retries = 0;
+while (retries &lt; 3) {
+    System.out.println("Trying request " + (retries + 1));
+    retries++;
+}</code></pre>
+
+        <h3>Do-While Loop</h3>
+        <p>
+          A do-while loop runs at least once because the condition is checked after the body.
+        </p>
+        <pre><code class="language-java">int choice;
+do {
+    choice = 1;
+    System.out.println("Menu shown at least once");
+} while (choice == 0);</code></pre>
+
+        <h3>For Loop</h3>
+        <p>
+          A for loop is best when the number of iterations is known or when using an index is important.
+        </p>
+        <pre><code class="language-java">for (int i = 1; i &lt;= 5; i++) {
+    System.out.println("Item " + i);
+}</code></pre>
+        <pre><code class="language-java">public int calculateTotalQuantity(int[] quantities) {
+    int total = 0;
+    for (int i = 0; i &lt; quantities.length; i++) {
+        total += quantities[i];
+    }
+    return total;
+}</code></pre>
+
+        <h3>Which Loop to Use</h3>
+        <table>
+          <thead>
+            <tr><th>Situation</th><th>Loop</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Known number of iterations</td><td><code>for</code></td></tr>
+            <tr><td>Unknown count, condition-first</td><td><code>while</code></td></tr>
+            <tr><td>Must run at least once</td><td><code>do-while</code></td></tr>
+            <tr><td>Iterating arrays or collections without index</td><td>enhanced <code>for</code></td></tr>
+          </tbody>
+        </table>
+        <div class="interview">
+          <strong>Interview practice:</strong> Learn loop patterns: counting, summing, searching, reversing, nested loops,
+          two pointers, and frequency counting. Most beginner coding questions are loop pattern questions.
+        </div>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Always ensure a loop eventually stops.</li>
+          <li>Prefer readable loop boundaries: off-by-one errors are common.</li>
+          <li>Nested loops often imply higher time complexity.</li>
+          <li>Loops connect directly to arrays, collections, streams, and algorithm questions.</li>
+        </ul>
+      </section>
+
+      <section id="module-4">
+        <h2>Module 4: Core OOP Foundations</h2>
+        <span class="tag">Objects</span><span class="tag">Memory</span><span class="tag">Encapsulation</span>
+
+        <h3>Class & Object</h3>
+        <p>
+          A class is a blueprint; an object is a real instance created from that blueprint. Classes group data and behavior.
+        </p>
+        <div class="analogy">
+          <strong>Analogy:</strong> A house plan is a class. A real house built from that plan is an object.
+        </div>
+        <pre><code class="language-java">class Customer {
+    String name;
+    String email;
+
+    void printSummary() {
+        System.out.println(name + " &lt;" + email + "&gt;");
+    }
+}
+
+public class Demo {
+    public static void main(String[] args) {
+        Customer customer = new Customer();
+        customer.name = "Anika";
+        customer.email = "anika@example.com";
+        customer.printSummary();
+    }
+}</code></pre>
+
+        <h3>Methods</h3>
+        <p>
+          Methods define behavior. A method should do one clear thing, receive required input through parameters, and return a
+          meaningful result when possible.
+        </p>
+        <pre><code class="language-java">class PriceCalculator {
+    double calculateDiscountedPrice(double price, double discountPercent) {
+        return price - (price * discountPercent / 100);
+    }
+}</code></pre>
+
+        <h3>Method Overloading</h3>
+        <p>
+          Overloading means multiple methods with the same name but different parameter lists. The compiler chooses the method at
+          compile time based on arguments.
+        </p>
+        <pre><code class="language-java">class NotificationService {
+    void send(String email, String message) {
+        System.out.println("Email: " + email + " - " + message);
+    }
+
+    void send(String countryCode, String phone, String message) {
+        System.out.println("SMS: " + countryCode + phone + " - " + message);
+    }
+}</code></pre>
+
+        <h3>Stack vs Heap Memory</h3>
+        <p>
+          Local variables and method calls live on the stack. Objects live on the heap. A reference variable on the stack points
+          to an object on the heap.
+        </p>
+        <pre><code class="language-text">Stack: customerRef --points to-- Heap: Customer{name="Anika", email="..."}</code></pre>
+        <p>
+          When a method finishes, its stack frame is removed. Heap objects remain until no live reference can reach them, then
+          garbage collection can reclaim them.
+        </p>
+
+        <h3>Constructors, this Keyword, Encapsulation</h3>
+        <p>
+          A constructor initializes a new object. <code>this</code> refers to the current object. Encapsulation protects object
+          state by keeping fields private and exposing controlled methods.
+        </p>
+        <pre><code class="language-java">class Account {
+    private final String accountNumber;
+    private double balance;
+
+    Account(String accountNumber, double openingBalance) {
+        this.accountNumber = accountNumber;
+        this.balance = openingBalance;
+    }
+
+    String getAccountNumber() {
+        return accountNumber;
+    }
+
+    double getBalance() {
+        return balance;
+    }
+
+    void deposit(double amount) {
+        if (amount &lt;= 0) {
+            throw new IllegalArgumentException("Amount must be positive");
+        }
+        this.balance += amount;
+    }
+}</code></pre>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Class is blueprint; object is instance.</li>
+          <li>Constructor runs when an object is created.</li>
+          <li>Stack holds method frames; heap holds objects.</li>
+          <li>Encapsulation protects invariants such as non-negative balance.</li>
+        </ul>
+      </section>
+
+      <section id="module-5">
+        <h2>Module 5: Arrays & Strings</h2>
+        <span class="tag">Data Storage</span><span class="tag">Immutability</span>
+
+        <h3>Arrays</h3>
+        <p>
+          An array stores fixed-size, same-type values in indexed positions. Indexing starts at zero.
+        </p>
+        <pre><code class="language-java">int[] marks = {80, 91, 76};
+System.out.println(marks[0]); // 80</code></pre>
+        <h4>Multi-Dimensional, Jagged, and 3D Arrays</h4>
+        <pre><code class="language-java">int[][] matrix = {
+    {1, 2, 3},
+    {4, 5, 6}
+};
+
+int[][] jagged = {
+    {1, 2},
+    {3, 4, 5}
+};
+
+int[][][] cube = new int[2][3][4];</code></pre>
+        <p>
+          Java multi-dimensional arrays are arrays of arrays. A jagged array works because each inner array can have a different
+          length.
+        </p>
+
+        <h3>Array of Objects and Enhanced For Loop</h3>
+        <pre><code class="language-java">class Question {
+    String text;
+
+    Question(String text) {
+        this.text = text;
+    }
+}
+
+Question[] questions = {
+    new Question("What is JVM?"),
+    new Question("What is inheritance?")
+};
+
+for (Question question : questions) {
+    System.out.println(question.text);
+}</code></pre>
+
+        <h3>Drawbacks of Arrays</h3>
+        <p>
+          Arrays are fast and simple, but their size is fixed. In real applications, collections such as <code>ArrayList</code>
+          are often preferred when data grows dynamically.
+        </p>
+
+        <h3>String, Mutable vs Immutable, StringBuilder & StringBuffer</h3>
+        <p>
+          <code>String</code> is immutable. Every apparent modification creates a new string. This improves safety, caching, and
+          sharing, but repeated concatenation in loops can be inefficient.
+        </p>
+        <pre><code class="language-java">String name = "Java";
+name = name + " 21"; // creates a new String object</code></pre>
+        <pre><code class="language-java">StringBuilder query = new StringBuilder();
+query.append("SELECT id, name ");
+query.append("FROM customers ");
+query.append("WHERE active = true");
+System.out.println(query);</code></pre>
+        <p>
+          <code>StringBuilder</code> is mutable and faster for single-threaded string building. <code>StringBuffer</code> is
+          synchronized and thread-safe, but usually slower.
+        </p>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Array length is fixed after creation.</li>
+          <li>Accessing invalid indexes throws <code>ArrayIndexOutOfBoundsException</code>.</li>
+          <li>Strings are immutable; use <code>equals</code> for content comparison.</li>
+          <li>Use <code>StringBuilder</code> for repeated modifications in one thread.</li>
+        </ul>
+      </section>
+
+      <section id="module-6">
+        <h2>Module 6: Advanced OOP</h2>
+        <span class="tag">Inheritance</span><span class="tag">Polymorphism</span>
+
+        <h3>Inheritance</h3>
+        <p>
+          Inheritance lets one class reuse and specialize another class. Java supports single inheritance for classes, multilevel
+          inheritance, and multiple inheritance of type through interfaces.
+        </p>
+        <pre><code class="language-java">class User {
+    String username;
+
+    void login() {
+        System.out.println(username + " logged in");
+    }
+}
+
+class AdminUser extends User {
+    void accessAdminPanel() {
+        System.out.println("Admin panel opened");
+    }
+}</code></pre>
+        <p>
+          Java does not allow a class to extend multiple classes because inherited state and behavior can become ambiguous. It
+          uses interfaces to model multiple capabilities.
+        </p>
+
+        <h3>Method Overriding and Polymorphism</h3>
+        <p>
+          Overriding lets a subclass provide its own implementation of a parent method. Polymorphism lets parent references point
+          to child objects, and the JVM chooses the actual method at runtime.
+        </p>
+        <pre><code class="language-java">class Payment {
+    void pay(double amount) {
+        System.out.println("Generic payment: " + amount);
+    }
+}
+
+class CardPayment extends Payment {
+    @Override
+    void pay(double amount) {
+        System.out.println("Card payment: " + amount);
+    }
+}
+
+Payment payment = new CardPayment();
+payment.pay(500); // CardPayment.pay runs</code></pre>
+
+        <h3>Dynamic Method Dispatch</h3>
+        <p>
+          Dynamic method dispatch is runtime method selection. The reference type controls what methods are accessible at compile
+          time; the object type controls which overridden implementation runs at runtime.
+        </p>
+
+        <h3>super, final, Object Class, Upcasting & Downcasting</h3>
+        <pre><code class="language-java">class BaseEntity {
+    private final long id;
+
+    BaseEntity(long id) {
+        this.id = id;
+    }
+
+    long getId() {
+        return id;
+    }
+}
+
+class CustomerEntity extends BaseEntity {
+    private final String name;
+
+    CustomerEntity(long id, String name) {
+        super(id);
+        this.name = name;
+    }
+
+    @Override
+    public String toString() {
+        return "CustomerEntity{id=" + getId() + ", name='" + name + "'}";
+    }
+}</code></pre>
+        <p>
+          <code>super</code> accesses parent behavior. <code>final</code> can prevent reassignment, overriding, or inheritance.
+          Every Java class ultimately extends <code>Object</code>, which provides <code>equals</code>, <code>hashCode</code>, and
+          <code>toString</code>. If two objects are equal, their hash codes must also be equal.
+        </p>
+        <pre><code class="language-java">Payment upcasted = new CardPayment(); // upcasting, safe
+
+if (upcasted instanceof CardPayment cardPayment) {
+    cardPayment.pay(250);             // pattern matching downcast
+}</code></pre>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Overloading is compile-time; overriding is runtime polymorphism.</li>
+          <li>Java classes support single inheritance; interfaces support multiple capabilities.</li>
+          <li>Use <code>final</code> to communicate immutability or prevent extension points.</li>
+          <li>Override <code>equals</code> and <code>hashCode</code> together.</li>
+        </ul>
+      </section>
+
+      <section id="module-7">
+        <h2>Module 7: Java Fundamentals Advanced</h2>
+        <span class="tag">Static</span><span class="tag">Packages</span><span class="tag">Wrappers</span>
+
+        <h3>Static Variables, Methods, Blocks</h3>
+        <p>
+          Static members belong to the class, not to an individual object. They are useful for constants, factory methods, and
+          shared behavior that does not need object state.
+        </p>
+        <pre><code class="language-java">class TaxRules {
+    static final double GST_RATE = 18.0;
+
+    static {
+        System.out.println("TaxRules loaded");
+    }
+
+    static double calculateGst(double amount) {
+        return amount * GST_RATE / 100;
+    }
+}</code></pre>
+        <p>
+          Static blocks run when the class is initialized. Avoid storing mutable request or user state in static fields in backend
+          systems because it can break thread safety and horizontal scalability.
+        </p>
+
+        <h3>Naming Conventions</h3>
+        <ul>
+          <li>Classes and interfaces: <code>PascalCase</code>, such as <code>OrderService</code>.</li>
+          <li>Methods and variables: <code>camelCase</code>, such as <code>calculateTotal</code>.</li>
+          <li>Constants: <code>UPPER_SNAKE_CASE</code>, such as <code>MAX_RETRY_COUNT</code>.</li>
+          <li>Packages: lowercase reverse domain style, such as <code>com.company.orders</code>.</li>
+        </ul>
+
+        <h3>Anonymous Objects</h3>
+        <pre><code class="language-java">new StringBuilder()
+    .append("Order ")
+    .append(101)
+    .append(" created")
+    .toString();</code></pre>
+        <p>
+          Anonymous objects are useful when an object is needed only once. If you need to reuse it or inspect it during debugging,
+          assign it to a variable.
+        </p>
+
+        <h3>Packages and Access Modifiers</h3>
+        <p>
+          Packages organize classes and prevent naming conflicts. Access modifiers control visibility:
+          <code>private</code>, package-private, <code>protected</code>, and <code>public</code>.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Modifier</th><th>Visible From</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>private</code></td><td>Same class only</td></tr>
+            <tr><td>package-private</td><td>Same package</td></tr>
+            <tr><td><code>protected</code></td><td>Same package and subclasses</td></tr>
+            <tr><td><code>public</code></td><td>Everywhere</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Wrapper Classes</h3>
+        <p>
+          Wrapper classes such as <code>Integer</code>, <code>Long</code>, and <code>Boolean</code> wrap primitive values as
+          objects. They are necessary for collections, generics, nullable fields, and APIs that require objects.
+        </p>
+        <pre><code class="language-java">Integer count = 10;       // autoboxing
+int primitiveCount = count; // unboxing</code></pre>
+        <div class="interview">
+          <strong>Edge case:</strong> Unboxing a null wrapper throws <code>NullPointerException</code>.
+        </div>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Static members are class-level, not object-level.</li>
+          <li>Use packages to organize code by domain and layer.</li>
+          <li>Prefer the most restrictive access modifier that works.</li>
+          <li>Wrappers enable primitives to work with generics and collections.</li>
+        </ul>
+      </section>
+
+      <section id="module-8">
+        <h2>Module 8: Abstraction & Interfaces</h2>
+        <span class="tag">Design</span><span class="tag">Contracts</span>
+
+        <h3>Abstract Classes</h3>
+        <p>
+          An abstract class is a partial blueprint. It can contain both implemented methods and abstract methods that subclasses
+          must provide.
+        </p>
+        <pre><code class="language-java">abstract class ReportGenerator {
+    final void generate() {
+        fetchData();
+        render();
+    }
+
+    abstract void fetchData();
+    abstract void render();
+}</code></pre>
+
+        <h3>Interfaces</h3>
+        <p>
+          An interface defines a contract. Modern Java interfaces can have abstract methods, default methods, static methods, and
+          private helper methods.
+        </p>
+        <pre><code class="language-java">interface AuditLogger {
+    void log(String action, String actor);
+
+    default void logSystemAction(String action) {
+        log(action, "SYSTEM");
+    }
+
+    static AuditLogger consoleLogger() {
+        return (action, actor) -&gt; System.out.println(actor + " - " + action);
+    }
+}</code></pre>
+        <p>
+          Use interfaces when you want swappable implementations, testability, or a stable contract between layers.
+        </p>
+
+        <h3>Inner Classes and Anonymous Inner Classes</h3>
+        <pre><code class="language-java">class OrderValidator {
+    class Rule {
+        boolean isPositive(int quantity) {
+            return quantity &gt; 0;
+        }
+    }
+}
+
+Runnable task = new Runnable() {
+    @Override
+    public void run() {
+        System.out.println("Anonymous inner class task");
+    }
+};</code></pre>
+
+        <h3>Enum</h3>
+        <pre><code class="language-java">enum OrderStatus {
+    DRAFT,
+    SUBMITTED,
+    APPROVED,
+    REJECTED
+}</code></pre>
+        <p>
+          Enums are type-safe fixed sets. They are better than string constants for statuses because the compiler catches invalid
+          values.
+        </p>
+
+        <h3>Annotations</h3>
+        <p>
+          Annotations add metadata to code. Frameworks such as Spring use annotations like <code>@Service</code>,
+          <code>@RestController</code>, and <code>@Transactional</code> to configure behavior.
+        </p>
+        <pre><code class="language-java">@Deprecated
+public void oldMethod() {
+    System.out.println("Use the new method instead");
+}</code></pre>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Abstract classes share base behavior and state.</li>
+          <li>Interfaces define contracts and support multiple capabilities.</li>
+          <li>Enums make fixed values type-safe.</li>
+          <li>Annotations power many Java frameworks through metadata and reflection.</li>
+        </ul>
+      </section>
+
+      <section id="module-9">
+        <h2>Module 9: Functional Programming in Modern Java</h2>
+        <span class="tag">Lambdas</span><span class="tag">Optional</span>
+
+        <h3>Functional Interfaces</h3>
+        <p>
+          A functional interface has exactly one abstract method. It can be implemented using a lambda expression.
+        </p>
+        <pre><code class="language-java">@FunctionalInterface
+interface DiscountPolicy {
+    double apply(double amount);
+}</code></pre>
+
+        <h3>Lambda Expressions</h3>
+        <p>
+          A lambda is a compact way to pass behavior. It is useful when the behavior is small and local to the call site.
+        </p>
+        <pre><code class="language-java">DiscountPolicy festivalDiscount = amount -&gt; amount * 0.90;
+System.out.println(festivalDiscount.apply(1000));</code></pre>
+
+        <h3>Method References and Constructor References</h3>
+        <pre><code class="language-java">import java.util.List;
+
+List&lt;String&gt; names = List.of("Anika", "Rahul", "Meera");
+names.forEach(System.out::println);
+
+class UserDto {
+    UserDto(String name) {
+        System.out.println("Created DTO for " + name);
+    }
+}
+
+names.stream()
+    .map(UserDto::new)
+    .toList();</code></pre>
+
+        <h3>Optional Class</h3>
+        <p>
+          <code>Optional</code> represents a value that may or may not exist. It is useful as a method return type, especially
+          when absence is expected.
+        </p>
+        <pre><code class="language-java">import java.util.Optional;
+
+Optional&lt;String&gt; email = Optional.ofNullable(null);
+String value = email.orElse("not-provided@example.com");</code></pre>
+        <div class="interview">
+          <strong>Practical rule:</strong> Avoid using <code>Optional</code> for fields, setters, or method parameters in normal
+          application code. It shines mainly as a return type.
+        </div>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Lambdas let you pass behavior as data.</li>
+          <li>Functional interfaces are the target type for lambdas.</li>
+          <li>Method references are readable shortcuts for simple lambdas.</li>
+          <li><code>Optional</code> makes absence explicit, but do not overuse it.</li>
+        </ul>
+      </section>
+
+      <section id="module-10">
+        <h2>Module 10: Exception Handling</h2>
+        <span class="tag">Errors</span><span class="tag">Reliability</span>
+
+        <h3>Exception Basics and Hierarchy</h3>
+        <p>
+          Exceptions represent abnormal situations. Java separates recoverable checked exceptions from unchecked runtime
+          exceptions. All exceptions ultimately derive from <code>Throwable</code>.
+        </p>
+        <pre><code class="language-text">Throwable
+├── Error
+└── Exception
+    ├── Checked exceptions
+    └── RuntimeException</code></pre>
+
+        <h3>try-catch and Multiple catch</h3>
+        <pre><code class="language-java">try {
+    int result = 10 / 0;
+    System.out.println(result);
+} catch (ArithmeticException ex) {
+    System.out.println("Cannot divide by zero");
+}</code></pre>
+        <pre><code class="language-java">try {
+    String number = "42";
+    System.out.println(Integer.parseInt(number));
+} catch (NumberFormatException ex) {
+    System.out.println("Invalid number");
+} catch (Exception ex) {
+    System.out.println("Unexpected error");
+}</code></pre>
+
+        <h3>throw, throws, Custom Exception</h3>
+        <pre><code class="language-java">class InsufficientBalanceException extends RuntimeException {
+    InsufficientBalanceException(String message) {
+        super(message);
+    }
+}
+
+class WalletService {
+    void debit(double balance, double amount) {
+        if (amount &gt; balance) {
+            throw new InsufficientBalanceException("Amount exceeds balance");
+        }
+    }
+}</code></pre>
+        <p>
+          <code>throw</code> creates and raises an exception. <code>throws</code> declares that a method may pass an exception to
+          its caller. In backend services, custom exceptions make domain failures clear and easier to map to HTTP responses.
+        </p>
+
+        <h3>Try-with-resources</h3>
+        <pre><code class="language-java">try (java.io.BufferedReader reader = java.nio.file.Files.newBufferedReader(
+        java.nio.file.Path.of("data.txt"))) {
+    System.out.println(reader.readLine());
+} catch (java.io.IOException ex) {
+    System.out.println("Could not read file");
+}</code></pre>
+        <p>
+          Try-with-resources automatically closes resources that implement <code>AutoCloseable</code>.
+        </p>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Use exceptions for exceptional flow, not ordinary branching.</li>
+          <li>Catch specific exceptions before generic ones.</li>
+          <li>Custom exceptions express domain errors clearly.</li>
+          <li>Use try-with-resources for files, streams, sockets, and database resources.</li>
+        </ul>
+      </section>
+
+      <section id="module-11">
+        <h2>Module 11: Multithreading</h2>
+        <span class="tag">Concurrency</span><span class="tag">Race Conditions</span>
+
+        <h3>Threads</h3>
+        <p>
+          A thread is an independent path of execution inside a process. Multithreading lets programs perform multiple tasks
+          concurrently, such as serving many web requests.
+        </p>
+        <div class="analogy">
+          <strong>Analogy:</strong> A restaurant kitchen has multiple cooks working on different orders at the same time.
+          Coordination matters, or two cooks may grab the same ingredient and create chaos.
+        </div>
+
+        <h3>Runnable vs Thread</h3>
+        <pre><code class="language-java">Runnable job = () -&gt; System.out.println("Running in " + Thread.currentThread().getName());
+Thread thread = new Thread(job);
+thread.start();</code></pre>
+        <p>
+          Prefer implementing <code>Runnable</code> or using executors because the task is separated from the thread mechanism.
+          Calling <code>run()</code> directly does not start a new thread; <code>start()</code> does.
+        </p>
+
+        <h3>Thread Lifecycle, Sleep & Priority</h3>
+        <p>
+          Common states include new, runnable, blocked, waiting, timed waiting, and terminated. <code>sleep</code> pauses the
+          current thread temporarily. Thread priority is only a hint to the scheduler and should not be used for correctness.
+        </p>
+        <pre><code class="language-java">Thread worker = new Thread(() -&gt; {
+    try {
+        Thread.sleep(500);
+        System.out.println("Work done");
+    } catch (InterruptedException ex) {
+        Thread.currentThread().interrupt();
+    }
+});
+worker.start();</code></pre>
+
+        <h3>Race Conditions</h3>
+        <p>
+          A race condition occurs when multiple threads access shared mutable state and the result depends on timing.
+        </p>
+        <pre><code class="language-java">class Counter {
+    private int value;
+
+    synchronized void increment() {
+        value++;
+    }
+
+    int getValue() {
+        return value;
+    }
+}</code></pre>
+        <p>
+          In real backend applications, prefer stateless services, immutable data, database transactions, queues, and concurrency
+          utilities over manually managing shared mutable state.
+        </p>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li><code>start()</code> creates a new call stack; <code>run()</code> is an ordinary method call.</li>
+          <li>Shared mutable state is the main source of concurrency bugs.</li>
+          <li>Handle interruption by restoring interrupt status.</li>
+          <li>Thread priority is not a correctness tool.</li>
+        </ul>
+      </section>
+
+      <section id="module-12">
+        <h2>Module 12: Collections Framework</h2>
+        <span class="tag">List</span><span class="tag">Set</span><span class="tag">Map</span>
+
+        <h3>Collection API</h3>
+        <p>
+          Collections are dynamic data structures that store groups of objects. Unlike arrays, they can grow and provide rich
+          operations.
+        </p>
+
+        <h3>List: ArrayList</h3>
+        <pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+
+List&lt;String&gt; skills = new ArrayList&lt;&gt;();
+skills.add("Java");
+skills.add("Spring");
+System.out.println(skills.get(0));</code></pre>
+        <p>
+          <code>ArrayList</code> is backed by an array. Random access is fast, but inserting in the middle may require shifting
+          elements.
+        </p>
+
+        <h3>Set</h3>
+        <pre><code class="language-java">import java.util.HashSet;
+import java.util.Set;
+
+Set&lt;String&gt; uniqueEmails = new HashSet&lt;&gt;();
+uniqueEmails.add("a@example.com");
+uniqueEmails.add("a@example.com");
+System.out.println(uniqueEmails.size()); // 1</code></pre>
+        <p>
+          A set stores unique elements. Hash-based sets depend on correct <code>equals</code> and <code>hashCode</code>.
+        </p>
+
+        <h3>Map</h3>
+        <pre><code class="language-java">import java.util.HashMap;
+import java.util.Map;
+
+Map&lt;String, Integer&gt; stockBySku = new HashMap&lt;&gt;();
+stockBySku.put("SKU-1", 12);
+stockBySku.put("SKU-2", 4);
+System.out.println(stockBySku.get("SKU-1"));</code></pre>
+        <p>
+          A map stores key-value pairs. Keys must be stable while inside hash-based maps; changing fields used in
+          <code>hashCode</code> can make entries hard to find.
+        </p>
+
+        <h3>Comparator vs Comparable</h3>
+        <pre><code class="language-java">import java.util.Comparator;
+import java.util.List;
+
+record Product(String name, int price) {}
+
+List&lt;Product&gt; products = List.of(
+    new Product("Keyboard", 1500),
+    new Product("Mouse", 700)
+);
+
+products.stream()
+    .sorted(Comparator.comparingInt(Product::price))
+    .forEach(System.out::println);</code></pre>
+        <p>
+          <code>Comparable</code> defines natural ordering inside the class. <code>Comparator</code> defines external ordering,
+          which is better when multiple sort orders are needed.
+        </p>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Use <code>List</code> when order and duplicates matter.</li>
+          <li>Use <code>Set</code> when uniqueness matters.</li>
+          <li>Use <code>Map</code> for key-based lookup.</li>
+          <li>Collections store objects, so primitives use wrapper classes.</li>
+        </ul>
+      </section>
+
+      <section id="module-13">
+        <h2>Module 13: Stream API</h2>
+        <span class="tag">Pipelines</span><span class="tag">Functional Style</span>
+
+        <h3>Need of Stream API</h3>
+        <p>
+          Streams provide a declarative way to process collections. Instead of describing every loop step, you describe the data
+          transformation pipeline.
+        </p>
+        <pre><code class="language-java">import java.util.List;
+
+List&lt;String&gt; names = List.of("Anika", "Rahul", "Meera");
+names.stream()
+    .filter(name -&gt; name.length() &gt; 5)
+    .forEach(System.out::println);</code></pre>
+
+        <h3>forEach, map, filter, reduce, sorted</h3>
+        <pre><code class="language-java">import java.util.Comparator;
+import java.util.List;
+
+record Order(String id, String status, int amount) {}
+
+List&lt;Order&gt; orders = List.of(
+    new Order("O1", "APPROVED", 500),
+    new Order("O2", "PENDING", 300),
+    new Order("O3", "APPROVED", 900)
+);
+
+int approvedTotal = orders.stream()
+    .filter(order -&gt; "APPROVED".equals(order.status()))
+    .sorted(Comparator.comparingInt(Order::amount))
+    .map(Order::amount)
+    .reduce(0, Integer::sum);
+
+System.out.println(approvedTotal);</code></pre>
+        <p>
+          <code>filter</code> keeps matching items, <code>map</code> transforms values, <code>sorted</code> orders values, and
+          <code>reduce</code> combines many values into one.
+        </p>
+
+        <h3>Parallel Streams</h3>
+        <p>
+          Parallel streams split work across multiple threads. They can help for CPU-heavy independent work on large datasets, but
+          they can hurt performance for small data, blocking I/O, shared mutable state, or order-sensitive processing.
+        </p>
+        <pre><code class="language-java">int total = orders.parallelStream()
+    .map(Order::amount)
+    .reduce(0, Integer::sum);</code></pre>
+        <div class="interview">
+          <strong>Interview warning:</strong> Streams are not always faster than loops. They often improve readability. Performance
+          depends on data size, operation cost, boxing, allocation, and parallel overhead.
+        </div>
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>Streams do not modify the original collection unless you mutate objects inside the pipeline.</li>
+          <li>Intermediate operations are lazy; terminal operations trigger execution.</li>
+          <li>A stream cannot be reused after a terminal operation.</li>
+          <li>Use parallel streams only when you understand the workload.</li>
+        </ul>
+      </section>
+
+      <section id="module-14">
+        <h2>Module 14: Mini Project: Quiz Application</h2>
+        <span class="tag">Application Design</span><span class="tag">Service Layer</span>
+
+        <h3>Goal</h3>
+        <p>
+          Build a console-based quiz application that uses classes, arrays or collections, service methods, scoring, and basic
+          validation. This project ties together variables, control flow, loops, OOP, collections, exceptions, and clean layering.
+        </p>
+
+        <h3>Question Class</h3>
+        <pre><code class="language-java">public class Question {
+    private final String text;
+    private final String[] options;
+    private final int correctOption;
+
+    public Question(String text, String[] options, int correctOption) {
+        if (options == null || options.length == 0) {
+            throw new IllegalArgumentException("Options are required");
+        }
+        this.text = text;
+        this.options = options.clone();
+        this.correctOption = correctOption;
+    }
+
+    public String getText() {
+        return text;
+    }
+
+    public String[] getOptions() {
+        return options.clone();
+    }
+
+    public boolean isCorrect(int selectedOption) {
+        return selectedOption == correctOption;
+    }
+}</code></pre>
+        <p>
+          The class is immutable from outside because fields are final and the array is defensively copied. This connects back to
+          encapsulation, heap objects, and avoiding accidental mutation.
+        </p>
+
+        <h3>Service Layer and Score Calculation</h3>
+        <pre><code class="language-java">import java.util.List;
+
+public class QuizService {
+    private final List&lt;Question&gt; questions;
+
+    public QuizService(List&lt;Question&gt; questions) {
+        if (questions == null || questions.isEmpty()) {
+            throw new IllegalArgumentException("At least one question is required");
+        }
+        this.questions = List.copyOf(questions);
+    }
+
+    public int calculateScore(List&lt;Integer&gt; answers) {
+        if (answers == null || answers.size() != questions.size()) {
+            throw new IllegalArgumentException("Answer count must match question count");
+        }
+
+        int score = 0;
+        for (int i = 0; i &lt; questions.size(); i++) {
+            if (questions.get(i).isCorrect(answers.get(i))) {
+                score++;
+            }
+        }
+        return score;
+    }
+
+    public int getTotalQuestions() {
+        return questions.size();
+    }
+}</code></pre>
+
+        <h3>Console Runner</h3>
+        <pre><code class="language-java">import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+public class QuizApplication {
+    public static void main(String[] args) {
+        List&lt;Question&gt; questions = List.of(
+            new Question("Which keyword creates inheritance in Java?",
+                new String[]{"implements", "extends", "inherits"}, 2),
+            new Question("Which collection stores key-value pairs?",
+                new String[]{"List", "Set", "Map"}, 3)
+        );
+
+        QuizService quizService = new QuizService(questions);
+        List&lt;Integer&gt; answers = new ArrayList&lt;&gt;();
+
+        try (Scanner scanner = new Scanner(System.in)) {
+            for (Question question : questions) {
+                System.out.println(question.getText());
+                String[] options = question.getOptions();
+                for (int i = 0; i &lt; options.length; i++) {
+                    System.out.println((i + 1) + ". " + options[i]);
+                }
+                System.out.print("Your answer: ");
+                answers.add(scanner.nextInt());
+            }
+        }
+
+        int score = quizService.calculateScore(answers);
+        System.out.println("Score: " + score + "/" + quizService.getTotalQuestions());
+    }
+}</code></pre>
+
+        <h3>How to Extend This Project</h3>
+        <ul>
+          <li>Replace arrays with <code>List&lt;String&gt;</code> options.</li>
+          <li>Add categories using enum, such as <code>JAVA_BASICS</code> and <code>OOP</code>.</li>
+          <li>Add custom exceptions for invalid answers.</li>
+          <li>Add file or database loading later, using try-with-resources and repository classes.</li>
+          <li>Add unit tests for <code>Question</code> and <code>QuizService</code>.</li>
+        </ul>
+
+        <h4>Quick revision notes</h4>
+        <ul>
+          <li>The mini project combines OOP, collections, loops, validation, exceptions, and layering.</li>
+          <li>Service classes hold business logic; runner/controller code handles input and output.</li>
+          <li>Defensive copies protect internal state from external mutation.</li>
+          <li>Clean design is more interview-friendly than dumping all logic into <code>main</code>.</li>
+        </ul>
+      </section>
+
+      <div class="capstone">
+        <h2>Interview Mastery Checklist</h2>
+        <ul>
+          <li>Can you explain source code to bytecode to JVM execution?</li>
+          <li>Can you draw stack vs heap for a method call with objects?</li>
+          <li>Can you explain overloading vs overriding with compile-time vs runtime binding?</li>
+          <li>Can you explain why <code>equals</code> and <code>hashCode</code> must be consistent?</li>
+          <li>Can you choose between array, list, set, and map for a requirement?</li>
+          <li>Can you identify race conditions in shared mutable state?</li>
+          <li>Can you write small service-layer methods with validation and exceptions?</li>
+          <li>Can you turn loops into stream pipelines and also explain when not to?</li>
+        </ul>
+        <div class="note">
+          <strong>Final practice plan:</strong> Build the quiz app first as a console app, then add tests, then refactor it into
+          controller-service-repository style. That progression mirrors how Java knowledge becomes real backend skill.
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
